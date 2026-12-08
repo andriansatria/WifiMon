@@ -4,8 +4,7 @@ import (
 	"context"
 	"html/template"
 	"net/url"
-	"os"
-	"strings"
+	"slices"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
@@ -40,9 +39,11 @@ func Options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(web.MiddlewareFunc(sharePath))
-			if hosts := extraHosts(os.Getenv("APP_TRUSTED_HOSTS")); len(hosts) > 0 {
-				// e.g. the laptop's Tailscale name and address, next to the LAN APP_URL.
-				m.Replace(middleware.TrustHosts{Hosts: append(hosts, appHost(cfg.App.URL))})
+			// .env is only exported after the middleware is built, so extra hosts are read per request.
+			for i, mw := range m.Global {
+				if _, ok := mw.(middleware.TrustHosts); ok {
+					m.Global[i] = web.MiddlewareFunc(trustHosts)
+				}
 			}
 		},
 		Views: resources.Views,
@@ -69,14 +70,14 @@ func sharePath(r *web.Request, next web.Next) *web.Response {
 	return next(view.Share(r, "path", r.URL.Path))
 }
 
-func extraHosts(list string) []string {
-	var hosts []string
-	for host := range strings.SplitSeq(list, ",") {
-		if host = strings.TrimSpace(host); host != "" {
-			hosts = append(hosts, host)
-		}
+// trustHosts is the framework's host check, extended with APP_TRUSTED_HOSTS (e.g. the Tailscale name).
+func trustHosts(r *web.Request, next web.Next) *web.Response {
+	extra := services.From(r).WifiMon.TrustedHosts
+	if len(extra) == 0 {
+		return middleware.TrustHosts{}.Handle(r, next)
 	}
-	return hosts
+	hosts := append(slices.Clone(extra), appHost(config.From(r).App.URL))
+	return middleware.TrustHosts{Hosts: hosts}.Handle(r, next)
 }
 
 func appHost(appURL string) string {

@@ -34,6 +34,9 @@ type WifiMon struct {
 	DNSListen        string
 	DNSUpstream      string
 	DNSRetentionDays int
+
+	// TrustedHosts are extra hosts the web server answers for besides APP_URL (APP_TRUSTED_HOSTS).
+	TrustedHosts []string
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -45,6 +48,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	cfg := WifiMon{
 		Location:         loc,
 		RouterWrite:      env.Bool("WIFIMON_ROUTER_WRITE", false),
+		TrustedHosts:     env.List("APP_TRUSTED_HOSTS"),
 		KidsSlot:         env.Int("WIFIMON_KIDS_SSID_SLOT", 2),
 		TrafficInterval:  time.Duration(env.Int("WIFIMON_TRAFFIC_INTERVAL", 45)) * time.Second,
 		DeviceInterval:   time.Duration(env.Int("WIFIMON_DEVICE_INTERVAL", 90)) * time.Second,
