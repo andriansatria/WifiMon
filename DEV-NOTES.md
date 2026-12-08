@@ -57,7 +57,7 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 - Modem bisa mencantumkan MAC yang sama dua kali; poller menggabungkannya (yang online dipakai).
 - Selama agent jalan, login admin lewat browser ke modem bisa sesekali ditolak (sesi agent hanya beberapa detik). Sebaliknya, bila Anda login di browser, agent menunggu.
 - Label SSID di UI dari `WIFIMON_SSID_NAMES` (mis. `1=Rumah,2=Rumah-anak,5=Rumah_5G`), tidak ditulis di kode.
-- gitleaks tidak terpasang di laptop ini; sebelum commit dilakukan pemeriksaan manual (grep) untuk password, MAC, IP perangkat, dan nama SSID.
+- Sebelum push: `gitleaks git .` (terpasang lewat `go install`, di `%USERPROFILE%gobin`) + grep manual untuk MAC, IP perangkat, dan nama SSID.
 
 ## Hal terbuka
 

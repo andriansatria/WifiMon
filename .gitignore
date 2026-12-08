@@ -14,3 +14,6 @@
 .env.*
 !.env.example
 /storage/framework/check
+
+# backups / dumps
+*.dump

@@ -34,4 +34,4 @@ Data contoh memakai MAC locally-administered (`02:00:00:…`) dan IP dokumentasi
 ## Sebelum commit
 
 - `gofmt -l .` kosong, `go vet ./...`, `go test ./...` lulus.
-- Repo publik: periksa diff dari password, MAC/IP asli, nama SSID, dump halaman modem (gitleaks tidak terpasang → grep manual).
+- Repo publik: `gitleaks git .` + grep manual untuk MAC/IP asli, nama SSID, dump halaman modem.
