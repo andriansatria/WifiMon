@@ -74,5 +74,6 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 - Dua layanan Windows lewat WinSW: `wifimon-web` (`serve --host 0.0.0.0 --port 8088`) dan `wifimon-agent`. Start otomatis (delayed), restart bila gagal, log bergulir di `wifimon-app\storage\logs`.
 - Layanan berjalan sebagai LocalSystem sehingga tidak melihat env user; kredensial modem dibaca dari `ROUTER_CREDENTIALS_FILE` (file `KEY=value` di folder secrets, ACL terbatas).
 - Pasang/perbarui: `deploy\windows\deploy.ps1` (PowerShell Admin; pertama kali dengan `-WinSW <path WinSW-x64.exe>`).
-- Backup harian: `deploy\windows\backup.ps1` (pg_dump format custom ke `%USERPROFILE%\wifimon-backups`, simpan 14 hari) via Task Scheduler.
+- Backup harian: tugas Task Scheduler "WifiMon Backup" (SYSTEM, 02:00) menjalankan `deploy\windows\backup.ps1` dengan `-EnvFile` dan `-BackupDir` eksplisit (SYSTEM punya `%USERPROFILE%` sendiri). pg_dump format custom, simpan 14 hari.
+- Laptop tidak tidur/hibernasi saat dicolok listrik (`powercfg /change standby-timeout-ac 0` dan `hibernate-timeout-ac 0`).
 - `WIFIMON_ROUTER_WRITE` tetap `false` sampai ada konfirmasi terpisah.
