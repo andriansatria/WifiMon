@@ -15,7 +15,7 @@ Placeholder: `<IP-laptop>` (mis. 192.168.100.x), `<user>` = profil Windows.
 | Kredensial modem | `ROUTER_CREDENTIALS_FILE` → file `KEY=value` di folder secrets dengan ACL terbatas (LocalSystem tidak melihat env user) |
 | Akses | `http://<IP-laptop>:8088` dari WiFi rumah; firewall hanya profil **Private** dan subnet LAN |
 | DNS | Agent dengar `0.0.0.0:53`, diteruskan ke modem |
-| Daya | Saat dicolok: tidak tidur/hibernasi (`powercfg /change standby-timeout-ac 0`, `hibernate-timeout-ac 0`) dan tutup layar = tidak melakukan apa-apa (`powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0` lalu `powercfg /setactive SCHEME_CURRENT`) |
+| Daya | Dicolok **dan** baterai: tidak tidur/hibernasi otomatis, tutup layar = tidak melakukan apa-apa (`powercfg /set{ac,dc}valueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0`, `... SUB_BUTTONS LIDACTION 0`, lalu `powercfg /setactive SCHEME_CURRENT`). Baterai kritis tetap Hibernate agar database tidak mati mendadak |
 
 ## 2. Deploy / update
 
@@ -105,6 +105,7 @@ Di aplikasi: kartu modem di dashboard ("Baca terakhir berhasil") < 2 menit lalu;
 | Query DNS gagal semua | Agent mati / port 53 dipakai proses lain | Cek layanan & log agent; klien otomatis memakai DNS cadangan (modem) |
 | Backup `LastTaskResult` ≠ 0 | Path env/backup salah untuk SYSTEM | Pakai argumen eksplisit (§4) |
 | Laptop mati | Internet tetap jalan (DNS cadangan), tidak ada log/jadwal | Jadwal berlanjut saat agent hidup lagi (rekonsiliasi ≤ 1 menit) |
+| Listrik padam | Modem (tanpa baterai) ikut mati → internet & WiFi hilang; laptop jalan dengan baterai tetapi tidak bisa mengirim apa pun ke luar | UPS kecil 12 V untuk modem bila ingin tetap online; laptop hibernasi di baterai kritis (2%) |
 
 ## 8. DNS lewat WifiMon (opsi A)
 
