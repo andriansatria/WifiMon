@@ -1,0 +1,78 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Riwayat situs"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6">
+    <h1 class="font-display text-2xl font-bold">Riwayat situs</h1>
+    <p class="text-sm text-muted">Nama situs (domain) yang diminta perangkat lewat DNS WifiMon.</p>
+</div>
+
+<form class="card mb-4 grid gap-3 sm:grid-cols-4" hx-get="/situs" hx-target="#results" hx-swap="outerHTML" hx-trigger="change, keyup changed delay:400ms from:input[name=q]" hx-push-url="true">
+    <div>
+        <label class="label" for="q">Cari domain</label>
+        <input class="input" id="q" name="q" value="{{.Filters.Q}}" placeholder="mis. youtube">
+    </div>
+    <div>
+        <label class="label" for="device">Perangkat</label>
+        <select class="input" id="device" name="device">
+            <option value="">Semua</option>
+            {{range .Devices}}<option value="{{.MAC}}"{{if eq $.Filters.Device .MAC}} selected{{end}}>{{.Label}}</option>{{end}}
+        </select>
+    </div>
+    <div>
+        <label class="label" for="port">SSID</label>
+        <select class="input" id="port" name="port">
+            <option value="">Semua</option>
+            {{range .Ports}}<option value="{{.}}"{{if eq $.Filters.Port .}} selected{{end}}>{{portLabel .}}</option>{{end}}
+        </select>
+    </div>
+    <div>
+        <label class="label" for="days">Rentang</label>
+        <select class="input" id="days" name="days">
+            {{range list 1 7 30}}<option value="{{.}}"{{if eq $.Filters.Days .}} selected{{end}}>{{if eq . 1}}Hari ini{{else}}{{.}} hari{{end}}</option>{{end}}
+        </select>
+    </div>
+</form>
+
+{{template "results" .}}
+{{end}}
+
+{{define "results"}}
+<div id="results" class="grid gap-4 lg:grid-cols-5">
+    <div class="card lg:col-span-2">
+        <h2 class="mb-3 font-display font-semibold">Situs teratas</h2>
+        {{if .Top}}
+            <ul class="space-y-2 text-sm">
+            {{range .Top}}
+                <li>
+                    <div class="flex justify-between gap-3"><span class="truncate">{{.Domain}}</span><span class="shrink-0 text-xs text-muted">{{.Queries}}× · {{.Devices}} perangkat</span></div>
+                    <div class="mt-1 h-1.5 rounded-full bg-page"><div class="h-1.5 rounded-full bg-accent" style="width: {{.Width}}%"></div></div>
+                </li>
+            {{end}}
+            </ul>
+        {{else}}
+            <p class="text-sm text-muted">Belum ada data. DNS logger mendengarkan di <code>{{.DNS.DNSListen}}</code>; perangkat hanya tercatat bila memakai DNS itu.</p>
+        {{end}}
+    </div>
+    <div class="card p-0 sm:p-0 lg:col-span-3">
+        <h2 class="px-4 pt-4 font-display font-semibold sm:px-5 sm:pt-5">Permintaan terbaru</h2>
+        <div class="table-wrap mx-0 mt-2">
+            <table class="tbl">
+                <thead><tr><th>Waktu</th><th>Domain</th><th>Perangkat</th></tr></thead>
+                <tbody>
+                {{range .Recent}}
+                    <tr>
+                        <td class="whitespace-nowrap text-xs text-muted">{{local "02 Jan 15:04:05" .QueriedAt}}</td>
+                        <td class="max-w-56 truncate">{{.Domain}}</td>
+                        <td class="text-xs">{{with str .MAC}}{{index $.Names . | default .}}{{else}}{{.ClientIP}}{{end}}{{with str .Port}} <span class="text-muted">· {{portLabel .}}</span>{{end}}</td>
+                    </tr>
+                {{else}}
+                    <tr><td colspan="3" class="py-6 text-center text-muted">Belum ada permintaan.</td></tr>
+                {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

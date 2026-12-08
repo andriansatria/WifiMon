@@ -4,6 +4,7 @@ package viewfuncs
 import (
 	"fmt"
 	"html/template"
+	"strings"
 	"time"
 
 	"app/models"
@@ -32,7 +33,14 @@ func Funcs(cfg func() *services.WifiMon) template.FuncMap {
 			}
 			return *s
 		},
-		"icon": Icon,
+		"i64": func(p *int64) int64 {
+			if p == nil {
+				return 0
+			}
+			return *p
+		},
+		"icon":      Icon,
+		"hasPrefix": func(s any, prefix string) bool { v, _ := s.(string); return strings.HasPrefix(v, prefix) },
 	}
 }
 

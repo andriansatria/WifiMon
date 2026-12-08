@@ -2,8 +2,8 @@ package migrations
 
 import (
 	"context"
+	"time"
 
-	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/schema"
 )
@@ -209,7 +209,7 @@ func createDNSTables(ctx context.Context) error {
 }
 
 func seedWeeklyHolidays(ctx context.Context) error {
-	now := date.Now(ctx)
+	now := time.Now().UTC()
 
 	return db.Table("holiday_settings").Insert(ctx,
 		db.Values{"day_of_week": 6, "label": "Sabtu", "created_at": now, "updated_at": now},

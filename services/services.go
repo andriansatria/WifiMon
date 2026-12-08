@@ -49,7 +49,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		DeviceInterval:   time.Duration(env.Int("WIFIMON_DEVICE_INTERVAL", 90)) * time.Second,
 		BlockSlots:       slots(env.String("WIFIMON_BLOCK_SSID_SLOTS", "1,2,5")),
 		DNSEnabled:       env.Bool("DNS_ENABLED", true),
-		DNSListen:        env.String("DNS_LISTEN", "127.0.0.1:5353"),
+		DNSListen:        env.String("DNS_LISTEN", "127.0.0.1:15353"),
 		DNSUpstream:      env.String("DNS_UPSTREAM", "192.168.100.1:53"),
 		DNSRetentionDays: env.Int("DNS_RETENTION_DAYS", 30),
 	}

@@ -1,0 +1,69 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Perangkat"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6">
+    <h1 class="font-display text-2xl font-bold">Perangkat</h1>
+    <p class="text-sm text-muted">Daftar perangkat dari modem. Beri “nama penanda” supaya mudah dikenali.</p>
+</div>
+
+<form class="card mb-4 grid gap-3 sm:grid-cols-4" hx-get="/perangkat" hx-target="#rows" hx-swap="outerHTML" hx-trigger="change, keyup changed delay:400ms from:input[name=q]" hx-push-url="true">
+    <div class="sm:col-span-2">
+        <label class="label" for="q">Cari</label>
+        <input class="input" id="q" name="q" value="{{.Filters.Q}}" placeholder="Nama, host, IP, atau MAC">
+    </div>
+    <div>
+        <label class="label" for="status">Status</label>
+        <select class="input" id="status" name="status">
+            <option value="">Semua</option>
+            <option value="online"{{if eq .Filters.Status "online"}} selected{{end}}>Online</option>
+            <option value="offline"{{if eq .Filters.Status "offline"}} selected{{end}}>Offline</option>
+        </select>
+    </div>
+    <div>
+        <label class="label" for="port">Jaringan</label>
+        <select class="input" id="port" name="port">
+            <option value="">Semua</option>
+            {{range .Ports}}<option value="{{.}}"{{if eq $.Filters.Port .}} selected{{end}}>{{portLabel .}}</option>{{end}}
+        </select>
+    </div>
+</form>
+
+{{template "rows" .}}
+{{end}}
+
+{{define "rows"}}
+<div id="rows" class="card p-0 sm:p-0">
+    <div class="table-wrap mx-0">
+        <table class="tbl">
+            <thead>
+                <tr><th>Perangkat</th><th>Status</th><th class="hidden sm:table-cell">Jaringan</th><th class="hidden md:table-cell">IP</th><th class="hidden md:table-cell">Terakhir terlihat</th><th></th></tr>
+            </thead>
+            <tbody>
+            {{range .Devices}}
+                <tr class="hover:bg-page">
+                    <td>
+                        <a href="/perangkat/{{.ID}}" class="font-medium text-ink hover:text-accent">{{.Label}}</a>
+                        <div class="text-xs text-muted">
+                            {{.MAC}}{{if .RandomMAC}} · <span title="MAC acak (privasi) — bisa berubah">acak</span>{{end}}
+                            {{with .DeviceGroupID}} · {{index $.Groups (i64 .)}}{{end}}
+                        </div>
+                    </td>
+                    <td>
+                        {{if .Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
+                        {{if .Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+                    </td>
+                    <td class="hidden sm:table-cell">{{.PortLabel}}{{with .RSSI}} <span class="text-xs text-muted">{{.}} dBm</span>{{end}}</td>
+                    <td class="hidden md:table-cell">{{str .IP}}</td>
+                    <td class="hidden text-muted md:table-cell">{{ago .LastSeenAt}}</td>
+                    <td class="text-right"><a href="/perangkat/{{.ID}}" class="text-muted hover:text-accent" aria-label="Detail">{{icon "arrow" "h-4 w-4"}}</a></td>
+                </tr>
+            {{else}}
+                <tr><td colspan="6" class="py-8 text-center text-muted">Belum ada perangkat. Agent akan mengisi daftar ini setelah membaca modem.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

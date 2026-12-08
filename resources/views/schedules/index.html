@@ -1,0 +1,124 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Jadwal"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6">
+    <h1 class="font-display text-2xl font-bold">Jadwal {{slotLabel .KidsSlot}}</h1>
+    <p class="text-sm text-muted">Urutan prioritas: override manual → hari libur (nyala seharian) → jadwal nyala hari kerja → nyala (default bila hari itu tanpa jadwal).</p>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-3">
+    <div class="card lg:col-span-1">
+        <p class="label">Status sekarang</p>
+        <p class="font-display text-2xl font-bold {{if .Decision.Enabled}}text-ok{{else}}text-warn{{end}}">{{if .Decision.Enabled}}Seharusnya nyala{{else}}Seharusnya mati{{end}}</p>
+        <p class="mt-1 text-sm text-muted">{{.Decision.Reason}}</p>
+        <p class="mt-3 text-xs text-muted">Terbaca di modem:
+            {{if .KidsSeen}}{{if .KidsSSID.Enabled}}<span class="badge badge-ok">nyala</span>{{else}}<span class="badge badge-warn">mati</span>{{end}}{{else}}belum terbaca{{end}}
+        </p>
+        {{if not .Writes}}<p class="mt-3 rounded-lg bg-accent-soft p-3 text-xs text-accent">Mode dry-run: perbedaan status hanya dicatat di Log aktivitas, SSID tidak benar-benar dinyalakan/dimatikan.</p>{{end}}
+    </div>
+
+    <div class="card lg:col-span-2">
+        <h2 class="mb-3 font-display font-semibold">Override manual</h2>
+        {{range .Overrides}}
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3 text-sm">
+                <span>Paksa <strong>{{if .Enabled}}NYALA{{else}}MATI{{end}}</strong> sampai {{local "02 Jan 15:04" .EndsAt}}{{with .Note}} — {{.}}{{end}}</span>
+                <form method="POST" action="/override/{{.ID}}">{{csrfField}}{{methodField "DELETE"}}<button class="btn">Batalkan</button></form>
+            </div>
+        {{end}}
+        <form method="POST" action="/override" class="grid gap-3 sm:grid-cols-4">
+            {{csrfField}}
+            <div>
+                <label class="label" for="state">Paksa</label>
+                <select class="input" id="state" name="state"><option value="off">Mati</option><option value="on">Nyala</option></select>
+            </div>
+            <div>
+                <label class="label" for="minutes">Selama</label>
+                <select class="input" id="minutes" name="minutes">
+                    <option value="30">30 menit</option><option value="60">1 jam</option><option value="120">2 jam</option><option value="240">4 jam</option><option value="-1">Sampai akhir hari</option>
+                </select>
+            </div>
+            <div>
+                <label class="label" for="note">Catatan</label>
+                <input class="input" id="note" name="note" maxlength="120" placeholder="opsional">
+            </div>
+            <div class="flex items-end"><button class="btn btn-primary w-full">Terapkan</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+    <div class="card lg:col-span-2">
+        <h2 class="mb-1 font-display font-semibold">Jadwal nyala per hari</h2>
+        <p class="mb-4 text-xs text-muted">Di luar jam nyala, {{slotLabel $.KidsSlot}} dimatikan. Hari tanpa jadwal = nyala seharian.</p>
+        <ul class="divide-y divide-line">
+            {{range .Days}}
+                <li class="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+                    <span class="w-20 font-medium">{{.Name}}</span>
+                    {{if .Holiday}}
+                        <span class="badge badge-ok">Libur — nyala seharian</span>
+                    {{else}}
+                        {{range .Windows}}
+                            <span class="badge badge-accent">{{.StartsAt}}–{{.EndsAt}}
+                                <form method="POST" action="/jadwal/{{.ID}}" class="inline">{{csrfField}}{{methodField "DELETE"}}<button class="ml-1 text-accent hover:text-bad" aria-label="Hapus">×</button></form>
+                            </span>
+                        {{else}}
+                            <span class="text-xs text-muted">tanpa jadwal (nyala)</span>
+                        {{end}}
+                    {{end}}
+                </li>
+            {{end}}
+        </ul>
+
+        <form method="POST" action="/jadwal" class="mt-4 space-y-3 border-t border-line pt-4">
+            {{csrfField}}
+            <p class="label">Tambah jam nyala</p>
+            <div class="flex flex-wrap gap-2">
+                {{range .Days}}
+                    <label class="flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-sm"><input type="checkbox" name="days[]" value="{{.Number}}"{{if and (ge .Number 1) (le .Number 5)}} checked{{end}}> {{.Name}}</label>
+                {{end}}
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <div><label class="label" for="starts_at">Mulai</label><input class="input" type="time" id="starts_at" name="starts_at" value="16:00" required></div>
+                <div><label class="label" for="ends_at">Selesai</label><input class="input" type="time" id="ends_at" name="ends_at" value="20:00" required></div>
+                <div class="flex items-end"><button class="btn btn-primary w-full">{{icon "plus" "h-4 w-4"}} Tambah</button></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="space-y-4">
+        <form method="POST" action="/jadwal/libur" class="card space-y-3">
+            {{csrfField}}{{methodField "PUT"}}
+            <h2 class="font-display font-semibold">Libur mingguan</h2>
+            <p class="text-xs text-muted">Hari yang dicentang: {{slotLabel $.KidsSlot}} nyala seharian.</p>
+            <div class="grid grid-cols-2 gap-2">
+                {{range .Days}}
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="days[]" value="{{.Number}}"{{if .Holiday}} checked{{end}}> {{.Name}}</label>
+                {{end}}
+            </div>
+            <button class="btn w-full">Simpan</button>
+        </form>
+
+        <div class="card space-y-3">
+            <h2 class="font-display font-semibold">Tanggal libur</h2>
+            <ul class="space-y-1 text-sm">
+                {{range .Holidays}}
+                    <li class="flex items-center justify-between gap-2">
+                        <span>{{local "Mon, 02 Jan 2006" .Date}}{{with .Label}} — {{.}}{{end}}</span>
+                        <form method="POST" action="/jadwal/libur/{{.ID}}">{{csrfField}}{{methodField "DELETE"}}<button class="text-muted hover:text-bad" aria-label="Hapus">{{icon "trash" "h-4 w-4"}}</button></form>
+                    </li>
+                {{else}}
+                    <li class="text-xs text-muted">Belum ada.</li>
+                {{end}}
+            </ul>
+            <form method="POST" action="/jadwal/libur" class="space-y-2">
+                {{csrfField}}
+                <input class="input" type="date" name="date" required>
+                <input class="input" name="label" maxlength="60" placeholder="Keterangan (mis. Natal)">
+                <button class="btn w-full">{{icon "plus" "h-4 w-4"}} Tambah tanggal</button>
+            </form>
+        </div>
+    </div>
+</div>
+{{end}}

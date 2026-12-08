@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{head "Masuk"}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+    {{vite "resources/js/app.ts"}}
+</head>
+<body class="grid min-h-screen place-items-center bg-page px-4 font-sans text-ink antialiased">
+    <div class="w-full max-w-sm">
+        <div class="mb-6 flex items-center justify-center gap-2">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-white">{{icon "wifi"}}</span>
+            <span class="font-display text-2xl font-bold">WifiMon</span>
+        </div>
+        <form method="POST" action="/login" class="card space-y-4">
+            {{csrfField}}
+            <div>
+                <h1 class="font-display text-lg font-semibold">Masuk</h1>
+                <p class="text-sm text-muted">Monitoring &amp; kontrol Wi-Fi rumah.</p>
+            </div>
+            <div>
+                <label class="label" for="email">Email</label>
+                <input class="input" id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required autofocus>
+                {{with error "email"}}<p class="mt-1 text-xs text-bad">{{.}}</p>{{end}}
+            </div>
+            <div>
+                <label class="label" for="password">Kata sandi</label>
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+                {{with error "password"}}<p class="mt-1 text-xs text-bad">{{.}}</p>{{end}}
+            </div>
+            <label class="flex items-center gap-2 text-sm text-muted">
+                <input type="hidden" name="remember" value="0">
+                <input type="checkbox" name="remember" value="1" class="rounded border-line"> Ingat saya
+            </label>
+            <button class="btn btn-primary w-full">Masuk</button>
+        </form>
+    </div>
+</body>
+</html>

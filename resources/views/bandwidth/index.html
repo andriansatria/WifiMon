@@ -1,0 +1,36 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Bandwidth"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="font-display text-2xl font-bold">Bandwidth</h1>
+        <p class="text-sm text-muted">Internet (WAN) dan per SSID. {{if .Hourly}}Rata-rata per jam.{{else}}Sampel tiap ±45 detik.{{end}}</p>
+    </div>
+    <nav class="flex rounded-lg border border-line bg-white p-1 text-sm">
+        {{range .Ranges}}
+            <a href="/bandwidth?range={{.Value}}" class="rounded-md px-3 py-1.5 {{if eq $.Range .Value}}bg-accent text-white{{else}}text-muted hover:text-ink{{end}}">{{.Label}}</a>
+        {{end}}
+    </nav>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-2">
+    {{range .Panels}}
+        <div class="card">
+            <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="font-display font-semibold">{{.Label}}</h2>
+                <p class="text-xs text-muted">↓ {{bytes .Down}} · ↑ {{bytes .Up}} · puncak {{mbps .Peak}}</p>
+            </div>
+            <div class="h-56">
+                {{if .Chart.Labels}}
+                    <canvas data-chart="{{json .Chart}}" aria-label="Grafik {{.Label}}"></canvas>
+                {{else}}
+                    <p class="grid h-full place-items-center text-sm text-muted">Belum ada data untuk rentang ini.</p>
+                {{end}}
+            </div>
+        </div>
+    {{end}}
+</div>
+<p class="mt-4 text-xs text-muted">Catatan: “Download” SSID = data yang dikirim modem ke perangkat di SSID itu. Penghitung per SSID 32-bit dan berputar ulang; WifiMon menghitung selisihnya otomatis.</p>
+{{end}}

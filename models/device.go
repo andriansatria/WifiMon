@@ -92,3 +92,8 @@ type DeviceGroup struct {
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }
+
+// PortName is the modem's port name for a WLAN slot, e.g. "SSID2".
+func PortName(slot int) string {
+	return "SSID" + strconv.Itoa(slot)
+}

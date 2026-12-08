@@ -1,0 +1,67 @@
+# WifiMon — catatan pengembangan (Stage 3)
+
+Status per 8 Des 2026. Framework: Laravel for Go v0.2.0 (beta), dibuat dengan `laravel new WifiMon --go`
+(Laravel CLI 0.5.2). UI memakai `html/template` + htmx + Tailwind v4 + Chart.js (React/Inertia bawaan dihapus).
+
+## Yang sudah jalan
+
+| Bagian | Status |
+|---|---|
+| Driver modem HG8145X6 (`support/router/huawei.go`) | Baca: login, daftar perangkat, stasiun Wi-Fi (RSSI), status SSID, counter WAN (64-bit) & per SSID (32-bit), daftar MAC filter, logout. Sudah diuji langsung ke modem (read-only). |
+| Antrean sesi modem (`router.Queue`) | Satu sesi admin pada satu waktu, selalu logout. Jika modem menjawab "user lain sudah login" (s1321) agent mundur 3 menit (`ROUTER_BUSY_BACKOFF`), tidak memaksa. |
+| Agent (`laravel wifimon:agent`) | Tick 15 dtk: siklus modem tiap `WIFIMON_TRAFFIC_INTERVAL` (45 dtk), daftar perangkat tiap `WIFIMON_DEVICE_INTERVAL` (90 dtk), eksekusi antrean kontrol. Tick 60 dtk: rekonsiliasi jadwal. Rollup tiap 5 menit, pembersihan tiap jam. |
+| Jadwal SSID anak | Prioritas: override manual > libur (mingguan default Sabtu+Minggu, atau tanggal) nyala seharian > jendela nyala hari kerja > nyala (default). Bila status modem beda dari keputusan, dibuat `control_actions`. |
+| Blokir MAC per perangkat | Tombol di halaman perangkat → `control_actions` → agent. |
+| Bandwidth | `traffic_samples` (selisih + bps, menangani wrap 32-bit & reset), rollup `traffic_hourly`. Sampel mentah disimpan 14 hari. |
+| DNS logger (`support/dnslog`) | Forwarder UDP/TCP (miekg/dns) → `DNS_UPSTREAM`. Mencatat waktu, IP klien, domain, tipe; ditandai MAC & SSID perangkat dari poll terakhir. Abaikan `.arpa/.local/.lan/.home` dan nama tanpa titik. Mentah 30 hari (`DNS_RETENTION_DAYS`), rollup harian `dns_daily` 1 tahun. Diuji lokal di `127.0.0.1:15353`. |
+| Halaman | Login, Dashboard (auto-refresh 30 dtk), Perangkat + detail (nama penanda, grup, situs 7 hari, blokir), Jadwal (jendela nyala, libur mingguan, tanggal libur, override), Bandwidth (1j/6j/24j/7h), Riwayat situs (filter perangkat/SSID/domain/rentang), Log aktivitas. Responsif HP. |
+| Tes | `go test ./...` — 11 tes fitur + unit parser/guard/queue/DNS. Semua memakai `ROUTER_DRIVER=fake`; tidak ada tulis ke modem. |
+
+## Yang masih DRY-RUN
+
+Semua penulisan ke modem lewat `router.Guard`. Selama `WIFIMON_ROUTER_WRITE=false` (default) driver **tidak dipanggil**:
+aksi dicatat dengan status **Dry-run** di Log aktivitas.
+
+- `SetSSIDEnabled` — `set.cgi?y=...WLANConfiguration.N`, body `y.Enable=0|1` + token (sesuai uji 8 Des).
+- `Block` — `add.cgi` WLANMacFilter per SSID (`WIFIMON_BLOCK_SSID_SLOTS`, default 1,2,5) lalu `WlanMacFilterRight=1`; menolak bila mode filter whitelist.
+- `Unblock` — `del.cgi` entri MAC tsb; bila daftar kosong → `WlanMacFilterRight=0`.
+
+Menyalakan tulis = ubah `.env` jadi `WIFIMON_ROUTER_WRITE=true` dan restart agent. **Perlu konfirmasi terpisah dari pemilik untuk tiap fitur sebelum dinyalakan.**
+Catatan: aksi dry-run lama tidak dikirim ulang; setelah write aktif, rekonsiliasi menit berikutnya membuat aksi baru bila status modem masih beda. Dalam dry-run, aksi yang sama paling sering dicatat tiap 30 menit.
+
+## Cara menjalankan
+
+Prasyarat: Go 1.27, Node 22+, PostgreSQL (lihat `.env.example`). Kredensial modem **hanya** di environment user Windows (`ROUTER_USER`, `ROUTER_PASS`), tidak di `.env`.
+
+```sh
+cp .env.example .env          # isi DATABASE_URL, APP_KEY (laravel key:generate), WIFIMON_SSID_NAMES
+npm install && npm run build
+laravel migrate
+laravel user:create --email you@example.com --name "Nama"   # password acak dicetak sekali
+laravel router:probe          # uji baca modem sekali (hanya angka, tanpa MAC/IP)
+laravel dev                   # server + agent + vite (hot reload)
+```
+
+Tanpa `laravel dev`: `go build -o wifimon.exe .` lalu jalankan dua proses:
+`wifimon.exe serve --host 127.0.0.1 --port 8088` dan `wifimon.exe wifimon:agent`.
+Hanya **satu** agent boleh jalan (satu sesi modem).
+
+## Catatan penting
+
+- **Riwayat situs hanya terisi untuk perangkat yang memakai DNS WifiMon.** Default dengar di `127.0.0.1:15353` (uji lokal saja;
+  port 5353 dipakai mDNS Windows). Untuk dipakai HP: set `DNS_LISTEN=<IP laptop>:53`, izinkan di firewall, laptop perlu IP tetap,
+  lalu atur DNS manual di HP (opsi B di FINDINGS) atau DNS DHCP modem (opsi A — mengubah modem, perlu persetujuan). DoH/Private DNS di HP harus dimatikan.
+- MAC acak (privasi) ditandai "acak" di daftar perangkat; blokir & riwayat per perangkat hanya konsisten bila MAC acak dimatikan untuk jaringan tsb di HP.
+- Modem bisa mencantumkan MAC yang sama dua kali; poller menggabungkannya (yang online dipakai).
+- Selama agent jalan, login admin lewat browser ke modem bisa sesekali ditolak (sesi agent hanya beberapa detik). Sebaliknya, bila Anda login di browser, agent menunggu.
+- Label SSID di UI dari `WIFIMON_SSID_NAMES` (mis. `1=Rumah,2=Rumah-anak,5=Rumah_5G`), tidak ditulis di kode.
+- gitleaks tidak terpasang di laptop ini; sebelum commit dilakukan pemeriksaan manual (grep) untuk password, MAC, IP perangkat, dan nama SSID.
+
+## Hal terbuka
+
+1. Persetujuan untuk menyalakan `WIFIMON_ROUTER_WRITE` (SSID on/off sesuai jadwal; blokir MAC).
+2. Keputusan cara mengarahkan DNS HP anak ke WifiMon (opsi A/B) + IP tetap laptop.
+3. Agent & server belum dipasang sebagai layanan Windows (mulai otomatis saat boot) — belum dibuat.
+4. Belum ada halaman kelola user/ubah password (pakai `laravel user:create`).
+5. Jendela jadwal per grup/perangkat (saat ini hanya SSID anak); blokir terjadwal per perangkat (mis. TV) belum ada.
+6. Repeater pihak ketiga tidak terkelola modem; klien di belakangnya terlihat sebagai IP repeater saja.

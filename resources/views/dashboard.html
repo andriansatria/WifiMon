@@ -1,0 +1,135 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Dashboard"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="font-display text-2xl font-bold">Dashboard</h1>
+        <p class="text-sm text-muted">Ringkasan jaringan rumah, diperbarui otomatis tiap 30 detik.</p>
+    </div>
+    {{if .Writes}}
+        <span class="badge badge-warn">{{icon "alert" "h-3.5 w-3.5"}} Kontrol modem AKTIF</span>
+    {{else}}
+        <span class="badge badge-accent" title="WIFIMON_ROUTER_WRITE=false">{{icon "lock" "h-3.5 w-3.5"}} Mode dry-run: modem tidak diubah</span>
+    {{end}}
+</div>
+
+{{template "live" .}}
+{{end}}
+
+{{define "live"}}
+<div id="live" hx-get="/" hx-trigger="every 30s" hx-swap="outerHTML">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card">
+            <p class="label">{{slotLabel .KidsSlot}}</p>
+            {{if .KidsSeen}}
+                {{if .KidsSSID.Enabled}}
+                    <p class="flex items-center gap-2 font-display text-2xl font-bold text-ok">{{icon "wifi"}} Nyala</p>
+                {{else}}
+                    <p class="flex items-center gap-2 font-display text-2xl font-bold text-warn">{{icon "wifi-off"}} Mati</p>
+                {{end}}
+            {{else}}
+                <p class="font-display text-2xl font-bold text-muted">Belum terbaca</p>
+            {{end}}
+            <p class="mt-2 text-xs text-muted">Seharusnya: <strong class="{{if .Decision.Enabled}}text-ok{{else}}text-warn{{end}}">{{if .Decision.Enabled}}nyala{{else}}mati{{end}}</strong> — {{.Decision.Reason}}</p>
+        </div>
+        <div class="card">
+            <p class="label">Perangkat online</p>
+            <p class="font-display text-2xl font-bold">{{.Online}} <span class="text-base font-medium text-muted">/ {{.TotalDevices}}</span></p>
+            <p class="mt-2 text-xs text-muted">{{.OnlineKids}} di {{slotLabel .KidsSlot}}</p>
+        </div>
+        <div class="card">
+            <p class="label">Internet sekarang</p>
+            {{if .HasWan}}
+                <p class="flex items-center gap-1 font-display text-2xl font-bold">{{icon "down" "h-5 w-5 text-accent"}}{{mbps .Wan.DownBps}}</p>
+                <p class="mt-2 flex items-center gap-1 text-xs text-muted">{{icon "up" "h-3.5 w-3.5 text-warn"}} upload {{mbps .Wan.UpBps}}</p>
+            {{else}}
+                <p class="font-display text-2xl font-bold text-muted">-</p>
+                <p class="mt-2 text-xs text-muted">Belum ada sampel terbaru</p>
+            {{end}}
+        </div>
+        <div class="card">
+            <p class="label">Koneksi modem</p>
+            {{if .Router.LastOK}}
+                <p class="font-display text-2xl font-bold">{{ago .Router.LastOK}}</p>
+            {{else}}
+                <p class="font-display text-2xl font-bold text-muted">Belum pernah</p>
+            {{end}}
+            {{if .Router.Busy}}
+                <p class="mt-2 text-xs text-warn">Admin lain sedang login ke modem — agent menunggu.</p>
+            {{else if .Router.LastError}}
+                <p class="mt-2 truncate text-xs text-bad" title="{{.Router.LastError}}">{{.Router.LastError}}</p>
+            {{else}}
+                <p class="mt-2 text-xs text-muted">Baca terakhir berhasil</p>
+            {{end}}
+        </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-3">
+        <div class="card lg:col-span-2">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="font-display font-semibold">Internet — 60 menit terakhir</h2>
+                <a href="/bandwidth" class="text-sm text-accent hover:underline">Detail</a>
+            </div>
+            <div class="h-56">
+                {{if .Chart.Labels}}
+                    <canvas data-chart="{{json .Chart}}" aria-label="Grafik bandwidth internet"></canvas>
+                {{else}}
+                    <p class="grid h-full place-items-center text-sm text-muted">Belum ada data. Pastikan agent berjalan.</p>
+                {{end}}
+            </div>
+        </div>
+        <div class="card">
+            <h2 class="mb-3 font-display font-semibold">Pemakaian hari ini</h2>
+            <ul class="divide-y divide-line text-sm">
+                {{range .Usage}}
+                    <li class="flex items-center justify-between py-2">
+                        <span class="text-muted">{{sourceLabel .Source}}</span>
+                        <span class="text-right"><span class="font-medium">{{bytes .Down}}</span><span class="block text-xs text-muted">↑ {{bytes .Up}}</span></span>
+                    </li>
+                {{else}}
+                    <li class="py-2 text-muted">Belum ada data.</li>
+                {{end}}
+            </ul>
+        </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+        <div class="card">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="font-display font-semibold">Situs teratas hari ini</h2>
+                <a href="/situs" class="text-sm text-accent hover:underline">Semua</a>
+            </div>
+            {{if .TopSites}}
+                <ul class="divide-y divide-line text-sm">
+                    {{range .TopSites}}
+                        <li class="flex items-center justify-between gap-3 py-2">
+                            <span class="truncate">{{.Domain}}</span>
+                            <span class="shrink-0 text-xs text-muted">{{.Queries}}× · {{.Devices}} perangkat</span>
+                        </li>
+                    {{end}}
+                </ul>
+            {{else}}
+                <p class="text-sm text-muted">Belum ada riwayat situs. DNS logger hanya mencatat perangkat yang memakai DNS WifiMon ({{.DNSListen}}).</p>
+            {{end}}
+        </div>
+        <div class="card">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="font-display font-semibold">Aktivitas terbaru</h2>
+                <a href="/log" class="text-sm text-accent hover:underline">Log</a>
+            </div>
+            <ul class="space-y-2 text-sm">
+                {{range .Activity}}
+                    <li class="flex gap-3">
+                        <span class="w-24 shrink-0 text-xs text-muted">{{local "02 Jan 15:04" .CreatedAt}}</span>
+                        <span class="line-clamp-2 {{if eq .Level "error"}}text-bad{{end}}" title="{{.Message}}">{{.Message}}</span>
+                    </li>
+                {{else}}
+                    <li class="text-muted">Belum ada aktivitas.</li>
+                {{end}}
+            </ul>
+        </div>
+    </div>
+</div>
+{{end}}

@@ -1,0 +1,84 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head .Device.Label}}{{end}}
+
+{{define "content"}}
+<a href="/perangkat" class="mb-3 inline-block text-sm text-accent hover:underline">← Perangkat</a>
+<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <h1 class="font-display text-2xl font-bold">{{.Device.Label}}</h1>
+        <p class="text-sm text-muted">{{.Device.MAC}} · {{.Device.PortLabel}}</p>
+    </div>
+    <div class="flex gap-2">
+        {{if .Device.Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
+        {{if .Device.Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+    </div>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-3">
+    <div class="space-y-4 lg:col-span-2">
+        <form method="POST" action="/perangkat/{{.Device.ID}}" class="card space-y-4">
+            {{csrfField}}
+            {{methodField "PUT"}}
+            <h2 class="font-display font-semibold">Nama penanda</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="alias">Nama penanda</label>
+                    <input class="input" id="alias" name="alias" maxlength="60" value="{{old "alias" (str .Device.Alias)}}" placeholder="mis. HP Kakak">
+                </div>
+                <div>
+                    <label class="label" for="group">Grup</label>
+                    <input class="input" id="group" name="group" maxlength="40" list="groups" value="{{old "group" .Group}}" placeholder="mis. Anak">
+                    <datalist id="groups">{{range .Groups}}<option value="{{.}}">{{end}}</datalist>
+                </div>
+            </div>
+            <button class="btn btn-primary">Simpan</button>
+        </form>
+
+        <div class="card">
+            <h2 class="mb-3 font-display font-semibold">Situs 7 hari terakhir</h2>
+            {{if .Domains}}
+                <ul class="divide-y divide-line text-sm">
+                {{range .Domains}}
+                    <li class="flex justify-between gap-3 py-2"><span class="truncate">{{.Domain}}</span><span class="shrink-0 text-xs text-muted">{{.Queries}}×</span></li>
+                {{end}}
+                </ul>
+                <a href="/situs?device={{.Device.MAC}}&days=7" class="mt-3 inline-block text-sm text-accent hover:underline">Lihat riwayat lengkap</a>
+            {{else}}
+                <p class="text-sm text-muted">Belum ada catatan situs untuk perangkat ini (perangkat harus memakai DNS WifiMon).</p>
+            {{end}}
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <div class="card text-sm">
+            <h2 class="mb-3 font-display font-semibold">Info</h2>
+            <dl class="space-y-2">
+                <div class="flex justify-between gap-3"><dt class="text-muted">Host</dt><dd class="truncate">{{str .Device.HostName | default "-"}}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-muted">IP</dt><dd>{{str .Device.IP | default "-"}} <span class="text-xs text-muted">{{str .Device.IPType}}</span></dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-muted">Sinyal</dt><dd>{{with .Device.RSSI}}{{.}} dBm{{else}}-{{end}}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-muted">Pertama terlihat</dt><dd>{{local "02 Jan 2006 15:04" .Device.FirstSeenAt}}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-muted">Terakhir terlihat</dt><dd>{{local "02 Jan 2006 15:04" .Device.LastSeenAt}}</dd></div>
+            </dl>
+            {{if .Device.RandomMAC}}
+                <p class="mt-3 rounded-lg bg-warn-soft p-3 text-xs text-warn">MAC ini acak (fitur privasi HP). Blokir per-MAC bisa dilewati bila HP memakai MAC baru. Matikan “MAC acak” untuk jaringan ini di HP agar data & blokir konsisten.</p>
+            {{end}}
+        </div>
+
+        <div class="card text-sm">
+            <h2 class="mb-1 font-display font-semibold">Blokir Wi-Fi (MAC)</h2>
+            <p class="mb-3 text-xs text-muted">{{if .Writes}}Perintah dikirim ke modem oleh agent.{{else}}Mode dry-run: perintah hanya dicatat, modem tidak diubah.{{end}}</p>
+            {{if .Device.Blocked}}
+                <form method="POST" action="/perangkat/{{.Device.ID}}/blokir">{{csrfField}}{{methodField "DELETE"}}<button class="btn w-full">{{icon "unlock" "h-4 w-4"}} Buka blokir</button></form>
+            {{else}}
+                <form method="POST" action="/perangkat/{{.Device.ID}}/blokir" onsubmit="return confirm('Blokir perangkat ini dari semua SSID?')">{{csrfField}}<button class="btn btn-danger w-full">{{icon "lock" "h-4 w-4"}} Blokir</button></form>
+            {{end}}
+            {{if .Actions}}
+                <ul class="mt-3 space-y-1 text-xs text-muted">
+                {{range .Actions}}<li>{{local "02 Jan 15:04" .CreatedAt}} · {{.KindLabel}} · {{.StatusLabel}}</li>{{end}}
+                </ul>
+            {{end}}
+        </div>
+    </div>
+</div>
+{{end}}

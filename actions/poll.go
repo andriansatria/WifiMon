@@ -133,12 +133,10 @@ func SaveDevices(ctx context.Context, now time.Time, devices []router.Device, st
 		isBlocked[e.MAC] = true
 	}
 
+	devices = uniqueByMAC(devices)
 	seen := make([]string, 0, len(devices))
 	rows := make([]db.Values, 0, len(devices))
 	for _, dev := range devices {
-		if dev.MAC == "" {
-			continue
-		}
 		seen = append(seen, dev.MAC)
 		row := db.Values{
 			"mac":           dev.MAC,
@@ -188,6 +186,26 @@ func SaveDevices(ctx context.Context, now time.Time, devices []router.Device, st
 	}
 	_, err := offline.Update(ctx, db.Values{"online": false, "rssi": nil, "updated_at": now})
 	return err
+}
+
+// uniqueByMAC keeps one entry per MAC, preferring the online one; the modem can list a MAC twice...
+func uniqueByMAC(devices []router.Device) []router.Device {
+	index := map[string]int{}
+	var out []router.Device
+	for _, d := range devices {
+		if d.MAC == "" {
+			continue
+		}
+		if i, ok := index[d.MAC]; ok {
+			if d.Online && !out[i].Online {
+				out[i] = d
+			}
+			continue
+		}
+		index[d.MAC] = len(out)
+		out = append(out, d)
+	}
+	return out
 }
 
 func saveSSIDs(ctx context.Context, ssids []router.SSID) error {

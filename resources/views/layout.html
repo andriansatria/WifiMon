@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/favicon.ico">
+    {{block "head" .}}{{head}}{{end}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <meta name="csrf-token" content="{{csrfToken}}">
+    {{vite "resources/js/app.ts"}}
+</head>
+<body class="min-h-screen bg-page font-sans text-ink antialiased" hx-headers='{"X-CSRF-TOKEN": "{{csrfToken}}"}'>
+{{$path := shared "path"}}
+<div class="lg:flex">
+    <aside class="hidden w-60 shrink-0 border-r border-line bg-white lg:fixed lg:inset-y-0 lg:flex lg:flex-col">
+        <div class="flex items-center gap-2 px-5 py-5">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-accent text-white">{{icon "wifi"}}</span>
+            <span class="font-display text-lg font-bold">WifiMon</span>
+        </div>
+        <nav class="flex-1 space-y-1 px-3">{{template "nav" $path}}</nav>
+        {{template "userbox" .}}
+    </aside>
+
+    <header class="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
+        <div class="flex items-center gap-2">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-accent text-white">{{icon "wifi" "h-4 w-4"}}</span>
+            <span class="font-display font-bold">WifiMon</span>
+        </div>
+        <button type="button" class="btn px-2" data-nav-toggle aria-label="Menu">{{icon "menu"}}</button>
+    </header>
+    <div id="mobile-nav" class="hidden border-b border-line bg-white px-3 pb-3 lg:hidden">
+        <nav class="space-y-1 pt-2">{{template "nav" $path}}</nav>
+        {{template "userbox" .}}
+    </div>
+
+    <main class="min-w-0 flex-1 lg:ml-60">
+        <div class="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:py-8">
+            {{with session "status"}}
+                <div class="mb-4 rounded-lg border border-ok-soft bg-ok-soft px-4 py-3 text-sm text-ok">{{.}}</div>
+            {{end}}
+            {{with errors}}
+                <div class="mb-4 rounded-lg border border-bad-soft bg-bad-soft px-4 py-3 text-sm text-bad">
+                    {{range .}}{{range .Messages}}<p>{{.}}</p>{{end}}{{end}}
+                </div>
+            {{end}}
+            {{block "content" .}}{{end}}
+        </div>
+    </main>
+</div>
+</body>
+</html>
+
+{{define "nav"}}
+    {{template "navlink" (dict "Href" "/" "Label" "Dashboard" "Icon" "dashboard" "Active" (eq . "/"))}}
+    {{template "navlink" (dict "Href" "/perangkat" "Label" "Perangkat" "Icon" "devices" "Active" (hasPrefix . "/perangkat"))}}
+    {{template "navlink" (dict "Href" "/jadwal" "Label" "Jadwal" "Icon" "calendar" "Active" (hasPrefix . "/jadwal"))}}
+    {{template "navlink" (dict "Href" "/bandwidth" "Label" "Bandwidth" "Icon" "chart" "Active" (hasPrefix . "/bandwidth"))}}
+    {{template "navlink" (dict "Href" "/situs" "Label" "Riwayat situs" "Icon" "globe" "Active" (hasPrefix . "/situs"))}}
+    {{template "navlink" (dict "Href" "/log" "Label" "Log aktivitas" "Icon" "list" "Active" (hasPrefix . "/log"))}}
+{{end}}
+
+{{define "navlink"}}
+    <a href="{{.Href}}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{if .Active}}bg-accent-soft text-accent{{else}}text-muted hover:bg-page hover:text-ink{{end}}"{{if .Active}} aria-current="page"{{end}}>
+        {{icon .Icon}}<span>{{.Label}}</span>
+    </a>
+{{end}}
+
+{{define "userbox"}}
+    {{with user}}
+    <div class="mt-3 flex items-center justify-between gap-2 border-t border-line px-4 py-4 lg:mt-0">
+        <div class="min-w-0">
+            <p class="truncate text-sm font-medium">{{.Name}}</p>
+            <p class="truncate text-xs text-muted">{{.Email}}</p>
+        </div>
+        <form method="POST" action="{{route "logout"}}">
+            {{csrfField}}
+            <button class="btn px-2" title="Keluar" aria-label="Keluar">{{icon "logout" "h-4 w-4"}}</button>
+        </form>
+    </div>
+    {{end}}
+{{end}}

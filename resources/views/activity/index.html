@@ -1,0 +1,53 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Log aktivitas"}}{{end}}
+
+{{define "content"}}
+<div class="mb-6">
+    <h1 class="font-display text-2xl font-bold">Log aktivitas</h1>
+    <p class="text-sm text-muted">Perintah kontrol ke modem dan kejadian penting.</p>
+</div>
+
+<div class="card mb-4 p-0 sm:p-0">
+    <h2 class="px-4 pt-4 font-display font-semibold sm:px-5 sm:pt-5">Perintah kontrol</h2>
+    <div class="table-wrap mx-0 mt-2">
+        <table class="tbl">
+            <thead><tr><th>Waktu</th><th>Perintah</th><th>Target</th><th>Sumber</th><th>Status</th><th class="hidden md:table-cell">Alasan</th></tr></thead>
+            <tbody>
+            {{range .Actions}}
+                <tr>
+                    <td class="whitespace-nowrap text-xs text-muted">{{local "02 Jan 15:04" .CreatedAt}}</td>
+                    <td>{{.KindLabel}}</td>
+                    <td class="text-xs">{{.Target}}</td>
+                    <td class="text-xs text-muted">{{if eq .Source "scheduler"}}Jadwal{{else}}Manual{{end}}</td>
+                    <td>
+                        {{if eq .Status "done"}}<span class="badge badge-ok">{{.StatusLabel}}</span>
+                        {{else if eq .Status "failed"}}<span class="badge badge-bad" title="{{str .Error}}">{{.StatusLabel}}</span>
+                        {{else if eq .Status "dry_run"}}<span class="badge badge-accent" title="WIFIMON_ROUTER_WRITE=false">{{.StatusLabel}}</span>
+                        {{else}}<span class="badge badge-muted">{{.StatusLabel}}</span>{{end}}
+                    </td>
+                    <td class="hidden text-xs text-muted md:table-cell">{{str .Reason}}</td>
+                </tr>
+            {{else}}
+                <tr><td colspan="6" class="py-6 text-center text-muted">Belum ada perintah.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="mb-3 font-display font-semibold">Kejadian</h2>
+    <ul class="space-y-2 text-sm">
+        {{range .Logs}}
+            <li class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+                <span class="w-32 shrink-0 text-xs text-muted">{{local "02 Jan 15:04:05" .CreatedAt}}</span>
+                <span class="w-20 shrink-0"><span class="badge {{if eq .Level "error"}}badge-bad{{else if eq .Level "warn"}}badge-warn{{else}}badge-muted{{end}}">{{.Category}}</span></span>
+                <span class="{{if eq .Level "error"}}text-bad{{end}}">{{.Message}}</span>
+            </li>
+        {{else}}
+            <li class="text-muted">Belum ada kejadian.</li>
+        {{end}}
+    </ul>
+</div>
+{{end}}

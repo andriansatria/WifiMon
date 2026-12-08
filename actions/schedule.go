@@ -165,10 +165,14 @@ func Reconcile(ctx context.Context) error {
 	}
 	target := strconv.Itoa(cfg.KidsSlot)
 
+	statuses := []string{models.StatusPending, models.StatusDone}
+	if !services.From(ctx).Router.Writes() {
+		statuses = append(statuses, models.StatusDryRun)
+	}
 	recent, err := db.Table("control_actions").
 		WhereEq("kind", kind).
 		WhereEq("target", target).
-		WhereIn("status", []string{models.StatusPending, models.StatusDryRun, models.StatusDone}).
+		WhereIn("status", statuses).
 		WhereGt("created_at", date.Now(ctx).Add(-30*time.Minute)).
 		Count(ctx)
 	if err != nil || recent > 0 {

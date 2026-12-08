@@ -9,6 +9,8 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/view"
+	"go.laravel.com/web"
 
 	"app/commands"
 	"app/database/migrations"
@@ -33,6 +35,7 @@ func Options() laravel.Options {
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(web.MiddlewareFunc(sharePath))
 		},
 		Views: resources.Views,
 		ViewFuncs: func(ctx context.Context) template.FuncMap {
@@ -52,4 +55,8 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+func sharePath(r *web.Request, next web.Next) *web.Response {
+	return next(view.Share(r, "path", r.URL.Path))
 }

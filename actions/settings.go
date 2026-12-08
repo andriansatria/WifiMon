@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -44,6 +45,12 @@ func PutSetting(ctx context.Context, key string, value any) error {
 // Log writes a line to the activity log shown on the "Log aktivitas" page.
 func Log(ctx context.Context, level, category, format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
+	if i := strings.Index(msg, " (SQL:"); i > 0 {
+		msg = msg[:i]
+	}
+	if r := []rune(msg); len(r) > 300 {
+		msg = string(r[:300]) + "…"
+	}
 	err := db.Table("activity_logs").Insert(ctx, db.Values{
 		"level":      level,
 		"category":   category,
