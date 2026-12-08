@@ -109,3 +109,15 @@ func TestUsersCanLogInWithAUsername(t *testing.T) {
 
 	client.Post("/login", url.Values{"email": {"IBU"}, "password": {"password"}}).AssertRedirect("/")
 }
+
+func TestGuestsCanReadTheGuideWithoutPrivateData(t *testing.T) {
+	client := tests.New(t)
+	alias := "Tablet Rahasia"
+	device := createDevice(t, client.Context(), "02:00:00:00:00:31", "192.0.2.31", "SSID2")
+	if _, err := db.Table("devices").WhereEq("id", device.ID).Update(client.Context(), db.Values{"alias": alias}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get("/panduan").AssertOK().AssertSee("Panduan singkat").AssertSee("Jadwal mingguan").AssertDontSee(alias).AssertDontSee(device.MAC)
+	client.Get("/login").AssertSee("/panduan")
+}

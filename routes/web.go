@@ -15,6 +15,7 @@ import (
 	"app/handlers/devicednslog"
 	"app/handlers/devicehistory"
 	"app/handlers/devices"
+	"app/handlers/guide"
 	"app/handlers/holidays"
 	"app/handlers/overrides"
 	"app/handlers/passwords"
@@ -24,6 +25,8 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/panduan", guide.Show).Name("guide")
+
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
 		route.Post("/login", sessions.Store)

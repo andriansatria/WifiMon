@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{head "Panduan"}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+    {{vite "resources/js/app.ts"}}
+</head>
+<body class="bg-page font-sans text-ink antialiased">
+<main class="mx-auto max-w-2xl space-y-4 px-4 py-6">
+    <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-white">{{icon "wifi"}}</span>
+            <span class="font-display text-2xl font-bold">WifiMon</span>
+        </div>
+        <a href="/login" class="btn btn-primary">Masuk</a>
+    </div>
+
+    <div>
+        <h1 class="font-display text-3xl font-bold leading-tight">Panduan singkat</h1>
+        <p class="text-muted">Mengatur WiFi anak ({{slotLabel .KidsSlot}}) dari HP. Halaman ini hanya bisa dibuka dari WiFi rumah.</p>
+    </div>
+
+    <section class="card">
+        <h2 class="mb-2 font-display font-semibold">WiFi anak sekarang</h2>
+        <p class="flex flex-wrap items-center gap-2">
+            {{if .Decision.Enabled}}<span class="badge badge-ok">Seharusnya nyala</span>{{else}}<span class="badge badge-bad">Seharusnya mati</span>{{end}}
+            <span class="text-sm text-muted">{{.Decision.Reason}}</span>
+        </p>
+        <h2 class="mb-2 mt-4 font-display font-semibold">Jadwal mingguan</h2>
+        <ul class="divide-y divide-line text-sm">
+            {{range .Days}}
+            <li class="flex justify-between gap-3 py-2"><span class="font-medium">{{.Name}}</span><span class="{{if .On}}text-ok{{end}} text-right">{{.Hours}}</span></li>
+            {{end}}
+        </ul>
+        <p class="mt-2 text-xs text-muted">Di luar jam nyala, WiFi anak mati otomatis. WiFi utama tidak pernah dimatikan.</p>
+    </section>
+
+    <section class="card space-y-2">
+        <h2 class="font-display font-semibold">Membuka WifiMon</h2>
+        <ol class="list-decimal space-y-1 pl-5 text-sm">
+            <li>HP tersambung ke WiFi rumah.</li>
+            <li>Buka Chrome, ketik alamat yang dikirim Ayah (diawali <b>http://</b>, bukan https).</li>
+            <li>Tekan <b>Masuk</b>, isi <b>Email atau nama pengguna</b> dan <b>Kata sandi</b>.</li>
+            <li>Supaya jadi ikon: menu Chrome <b>⋮</b> → <b>Tambahkan ke layar utama</b>.</li>
+        </ol>
+    </section>
+
+    <section class="card space-y-4 text-sm">
+        <h2 class="font-display text-base font-semibold">Yang sering dilakukan</h2>
+        <div>
+            <h3 class="font-semibold">1. Anak minta WiFi sebentar</h3>
+            <p>Menu <b>Jadwal</b> → kotak <b>Override manual</b> → Paksa: <b>Nyala</b>, Selama: <b>30 menit / 1 jam / 2 jam / 4 jam</b> → <b>Terapkan</b>. Aktif dalam ±1 menit, lalu kembali ke jadwal sendiri.</p>
+        </div>
+        <div>
+            <h3 class="font-semibold">2. Matikan WiFi anak sekarang</h3>
+            <p>Menu <b>Jadwal</b> → <b>Override manual</b> → Paksa: <b>Mati</b>, Selama: mis. <b>Sampai akhir hari</b> → <b>Terapkan</b>. Mengakhiri lebih awal: tekan <b>Batalkan</b>.</p>
+        </div>
+        <div>
+            <h3 class="font-semibold">3. Libur sekolah / tanggal merah</h3>
+            <p>Menu <b>Jadwal</b> → <b>Tanggal libur</b> → pilih tanggal, isi keterangan → <b>Tambah tanggal</b>. WiFi anak nyala seharian di tanggal itu.</p>
+        </div>
+        <div>
+            <h3 class="font-semibold">4. Perangkat asing</h3>
+            <p>Menu <b>Perangkat</b> → ketuk namanya → beri <b>Nama penanda</b> → <b>Simpan</b>. Kalau tidak dikenal: <b>Blokir</b>. Membuka lagi: <b>Buka blokir</b>.</p>
+        </div>
+        <div>
+            <h3 class="font-semibold">5. Situs yang dibuka anak</h3>
+            <p>Menu <b>Riwayat situs</b> → pilih <b>Perangkat</b> dan <b>Rentang</b>. Yang tampil hanya nama situs, bukan isi halaman.</p>
+        </div>
+        <p class="text-muted">Ganti kata sandi: ikon gembok di samping tombol Keluar.</p>
+    </section>
+
+    <section class="card text-sm">
+        <h2 class="mb-2 font-display text-base font-semibold">Kalau ada kendala</h2>
+        <ul class="list-disc space-y-1 pl-5">
+            <li><b>Tidak bisa dibuka:</b> pastikan di WiFi rumah (bukan data seluler), alamat memakai <b>http://</b>, dan laptop di rumah menyala.</li>
+            <li><b>WiFi anak belum berubah:</b> tunggu 1–2 menit, lalu cek menu <b>Log aktivitas</b> (Berhasil / Gagal).</li>
+            <li><b>"Admin lain sedang login ke modem":</b> ada yang membuka pengaturan modem; WifiMon lanjut sendiri ±3 menit.</li>
+        </ul>
+        <p class="mt-3 rounded-lg bg-warn-soft p-3 text-warn">Mohon laptop WifiMon jangan dimatikan atau di-restart. Kalau laptop mati, internet tetap jalan, tetapi jadwal WiFi anak berhenti.</p>
+    </section>
+</main>
+</body>
+</html>
