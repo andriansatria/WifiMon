@@ -1,3 +1,4 @@
+// Package dashboard is the home page: kids SSID state, agent health and a device summary.
 package dashboard
 
 import (

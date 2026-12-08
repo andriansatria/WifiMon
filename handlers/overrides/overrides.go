@@ -1,3 +1,4 @@
+// Package overrides forces the kids SSID on or off for a while, ahead of the schedule.
 package overrides
 
 import (

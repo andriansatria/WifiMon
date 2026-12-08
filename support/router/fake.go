@@ -21,6 +21,7 @@ type Fake struct {
 	Writes  []string
 }
 
+// NewFake returns an in-memory modem with a few SSIDs, for tests and demos.
 func NewFake() *Fake {
 	return &Fake{
 		SSIDs: []SSID{

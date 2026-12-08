@@ -1,3 +1,4 @@
+// Package migrations lists the forward-only schema migrations, in order.
 package migrations
 
 import "go.laravel.com/db"

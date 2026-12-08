@@ -1,3 +1,4 @@
+// Package passwords lets a signed-in user change their own password.
 package passwords
 
 import (

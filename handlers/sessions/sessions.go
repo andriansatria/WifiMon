@@ -1,3 +1,4 @@
+// Package sessions signs users in and out.
 package sessions
 
 import (

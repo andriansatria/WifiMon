@@ -1,3 +1,4 @@
+// Package devices lists devices seen on the modem and edits their alias and group.
 package devices
 
 import (

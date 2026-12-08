@@ -33,6 +33,7 @@ type ControlAction struct {
 	UpdatedAt  time.Time  `json:"updated_at"`
 }
 
+// KindLabel is the Indonesian label of the action kind.
 func (a ControlAction) KindLabel() string {
 	switch a.Kind {
 	case ActionSSIDOn:
@@ -47,6 +48,7 @@ func (a ControlAction) KindLabel() string {
 	return a.Kind
 }
 
+// StatusLabel is the Indonesian label of the action status.
 func (a ControlAction) StatusLabel() string {
 	switch a.Status {
 	case StatusPending:
@@ -61,6 +63,7 @@ func (a ControlAction) StatusLabel() string {
 	return a.Status
 }
 
+// ActivityLog is one line of the "Log aktivitas" page.
 type ActivityLog struct {
 	ID        int64     `json:"id"`
 	Level     string    `json:"level"`
@@ -69,6 +72,7 @@ type ActivityLog struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// TrafficSample is one counter read for a traffic source and the rate since the previous read.
 type TrafficSample struct {
 	ID              int64     `json:"id"`
 	Source          string    `json:"source"`
@@ -82,6 +86,7 @@ type TrafficSample struct {
 	IntervalSeconds int64     `json:"interval_seconds"`
 }
 
+// TrafficHourly is the per-hour rollup of TrafficSample.
 type TrafficHourly struct {
 	ID         int64     `json:"id"`
 	Source     string    `json:"source"`
@@ -97,6 +102,7 @@ type TrafficHourly struct {
 
 func (TrafficHourly) TableName() string { return "traffic_hourly" }
 
+// DNSQuery is one DNS lookup made through the WifiMon forwarder.
 type DNSQuery struct {
 	ID        int64     `json:"id"`
 	QueriedAt time.Time `json:"queried_at"`

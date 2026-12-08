@@ -1,3 +1,4 @@
+// Package schedules manages the weekly on-windows of the kids SSID.
 package schedules
 
 import (

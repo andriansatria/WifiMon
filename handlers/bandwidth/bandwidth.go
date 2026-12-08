@@ -1,3 +1,4 @@
+// Package bandwidth shows WAN and per-SSID traffic charts.
 package bandwidth
 
 import (

@@ -1,3 +1,5 @@
+// Package bootstrap wires the application together: routes, middleware, views,
+// database, commands, ticks and services.
 package bootstrap
 
 import (

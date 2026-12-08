@@ -38,6 +38,7 @@ type Override struct {
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
+// Setting is a JSON value kept by the agent under a key (router.status, schedule.decision, poll.*).
 type Setting struct {
 	Key       string    `json:"key"`
 	Value     string    `json:"value"`
@@ -45,8 +46,10 @@ type Setting struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// DayNames are Indonesian day names indexed by time.Weekday.
 var DayNames = []string{"Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"}
 
+// DayName returns the Indonesian name of a time.Weekday number.
 func DayName(d int64) string {
 	if d < 0 || int(d) >= len(DayNames) {
 		return "?"

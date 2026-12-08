@@ -23,6 +23,8 @@ func FlushDNS(ctx context.Context) error {
 	return SaveDNSQueries(ctx, queries)
 }
 
+// SaveDNSQueries stores lookups, tagging each with the device that holds the client IP.
+// Lookups from devices marked dns_log_excluded are dropped.
 func SaveDNSQueries(ctx context.Context, queries []dnslog.Query) error {
 	if len(queries) == 0 {
 		return nil

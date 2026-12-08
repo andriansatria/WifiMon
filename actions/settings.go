@@ -1,3 +1,6 @@
+// Package actions holds WifiMon's domain logic: polling the modem, recording traffic,
+// deciding the kids SSID state, queueing and executing control actions, and storing DNS lookups.
+// Handlers and agent ticks call these functions; they take a context that carries the services.
 package actions
 
 import (

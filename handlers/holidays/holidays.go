@@ -1,3 +1,4 @@
+// Package holidays manages weekly days off and holiday dates (kids SSID on all day).
 package holidays
 
 import (

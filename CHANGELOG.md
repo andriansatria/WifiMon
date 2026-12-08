@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/). Waktu = WIB. B
 
 ### Ditambahkan
 - Dokumentasi: README, `docs/` (arsitektur, driver modem, operasional, keputusan, pengujian), changelog.
+- `docs/DEVELOPER-GUIDE.md`: panduan programmer (anatomi vs Laravel PHP, alur override Jadwal, agent/driver/DNS, data, resep, konvensi, glosarium) dan komentar godoc paket/fungsi utama (tanpa perubahan perilaku).
 
 ## 2026-12-09
 

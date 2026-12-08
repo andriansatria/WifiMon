@@ -1,3 +1,5 @@
+// Package services builds the long-lived objects shared by the web server and the agent
+// (settings from .env, the modem queue, the DNS buffer); read them with From(ctx).
 package services
 
 import (
@@ -15,6 +17,7 @@ import (
 	"app/support/router"
 )
 
+// Services are the application's shared objects, built once per process by New.
 type Services struct {
 	WifiMon WifiMon
 	Router  *router.Queue
@@ -39,6 +42,8 @@ type WifiMon struct {
 	TrustedHosts []string
 }
 
+// New reads the WifiMon settings from the environment and builds the modem queue
+// (Huawei, or Fake when ROUTER_DRIVER=fake) and the DNS buffer.
 func New(env *config.Env, app *laravel.App) Services {
 	loc, err := time.LoadLocation(env.String("WIFIMON_TIMEZONE", "Asia/Jakarta"))
 	if err != nil {
@@ -82,6 +87,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	}
 }
 
+// From returns the services carried by ctx (a request or a tick context).
 func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
 }

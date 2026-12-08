@@ -1,3 +1,4 @@
+// Package deviceblocks queues blocking and unblocking a device's MAC on the modem.
 package deviceblocks
 
 import (

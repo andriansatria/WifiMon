@@ -1,3 +1,4 @@
+// Package models defines the database models and their display helpers.
 package models
 
 import (
@@ -6,6 +7,7 @@ import (
 	"time"
 )
 
+// Device is a client seen on the modem, identified by MAC.
 type Device struct {
 	ID             int64      `json:"id"`
 	MAC            string     `json:"mac" db:"mac"`
@@ -50,6 +52,7 @@ func (d Device) PortLabel() string {
 // SSIDNames maps a WLAN slot to its SSID name; services.New fills it from WIFIMON_SSID_NAMES.
 var SSIDNames = map[int]string{}
 
+// PortLabel turns the modem's port name (SSID2, LAN1) into a display label.
 func PortLabel(port string) string {
 	up := strings.ToUpper(port)
 	if n, err := strconv.Atoi(strings.TrimPrefix(up, "SSID")); err == nil && strings.HasPrefix(up, "SSID") {
@@ -61,6 +64,7 @@ func PortLabel(port string) string {
 	return port
 }
 
+// SlotLabel is the display name of an SSID slot from WIFIMON_SSID_NAMES.
 func SlotLabel(slot int) string {
 	if name, ok := SSIDNames[slot]; ok && name != "" {
 		return name
@@ -86,6 +90,7 @@ func IsRandomMAC(mac string) bool {
 	return b&0x02 != 0
 }
 
+// DeviceGroup is a user-defined group of devices, e.g. "Anak".
 type DeviceGroup struct {
 	ID          int64     `json:"id"`
 	Name        string    `json:"name"`

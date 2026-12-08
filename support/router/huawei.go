@@ -33,6 +33,8 @@ const guestCookie = "Cookie=body:Language:english:id=-1"
 
 var sessionCookie = regexp.MustCompile(`Cookie=(sid=[^;]+)`)
 
+// NewHuawei returns a driver for the Huawei HG8145X6 web admin at baseURL;
+// slots are the SSID slots that receive a MAC filter entry on Block.
 func NewHuawei(baseURL, user, password string, slots []int) *Huawei {
 	return &Huawei{
 		BaseURL:   strings.TrimRight(baseURL, "/"),

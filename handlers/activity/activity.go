@@ -1,3 +1,4 @@
+// Package activity shows the activity log ("Log aktivitas").
 package activity
 
 import (

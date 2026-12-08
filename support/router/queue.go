@@ -53,6 +53,8 @@ type Queue struct {
 	now         func() time.Time
 }
 
+// NewQueue returns a queue over d; writes reach the modem only when write is true,
+// and a busy modem pauses the queue for backoff.
 func NewQueue(d Driver, write bool, backoff time.Duration) *Queue {
 	return &Queue{driver: d, write: write, backoff: backoff, now: time.Now}
 }
@@ -101,6 +103,7 @@ type Status struct {
 	Writes      bool
 }
 
+// Status returns the queue's last session, pause and error for the dashboard.
 func (q *Queue) Status() Status {
 	q.mu.Lock()
 	defer q.mu.Unlock()

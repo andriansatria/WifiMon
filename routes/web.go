@@ -1,3 +1,4 @@
+// Package routes maps URLs to handlers.
 package routes
 
 import (

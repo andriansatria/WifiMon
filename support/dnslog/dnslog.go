@@ -28,6 +28,7 @@ type Buffer struct {
 	dropped int
 }
 
+// NewBuffer returns a buffer that keeps at most size unflushed lookups.
 func NewBuffer(size int) *Buffer {
 	return &Buffer{ch: make(chan Query, size)}
 }

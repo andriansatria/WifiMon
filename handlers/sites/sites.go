@@ -1,3 +1,4 @@
+// Package sites shows the DNS history: which names each device looked up.
 package sites
 
 import (

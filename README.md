@@ -28,6 +28,7 @@ Semua penulisan ke modem melewati satu pintu (`router.Guard`) dan **dry-run** ke
 | [docs/MODEM-DRIVER.md](docs/MODEM-DRIVER.md) | Endpoint HTTP modem, alur login/token, operasi tulis, keanehan firmware |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Runbook: layanan Windows, deploy, backup/restore, log, troubleshooting |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Catatan keputusan arsitektur (ADR) |
+| [docs/DEVELOPER-GUIDE.md](docs/DEVELOPER-GUIDE.md) | Panduan programmer: anatomi proyek vs Laravel PHP, alur request, agent, data, resep |
 | [docs/TESTING.md](docs/TESTING.md) | Cara menjalankan tes dan cakupannya |
 | [CHANGELOG.md](CHANGELOG.md) | Riwayat perubahan |
 | [DEV-NOTES.md](DEV-NOTES.md) | Catatan kerja harian pengembang |
