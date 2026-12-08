@@ -75,7 +75,7 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 - Layanan berjalan sebagai LocalSystem sehingga tidak melihat env user; kredensial modem dibaca dari `ROUTER_CREDENTIALS_FILE` (file `KEY=value` di folder secrets, ACL terbatas).
 - Pasang/perbarui: `deploy\windows\deploy.ps1` (PowerShell Admin; pertama kali dengan `-WinSW <path WinSW-x64.exe>`).
 - Backup harian: tugas Task Scheduler "WifiMon Backup" (SYSTEM, 02:00) menjalankan `deploy\windows\backup.ps1` dengan `-EnvFile` dan `-BackupDir` eksplisit (SYSTEM punya `%USERPROFILE%` sendiri). pg_dump format custom, simpan 14 hari.
-- Laptop tidak tidur/hibernasi saat dicolok listrik (`powercfg /change standby-timeout-ac 0` dan `hibernate-timeout-ac 0`).
+- Laptop tidak tidur/hibernasi saat dicolok listrik (`powercfg /change standby-timeout-ac 0` dan `hibernate-timeout-ac 0`), dan menutup layar saat dicolok tidak melakukan apa-apa (`powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0`).
 - `WIFIMON_ROUTER_WRITE=true` di `.env` rilis sejak 9 Des 2026 00:02 (disetujui pemilik: kontrol SSID anak + blokir MAC). Kembali ke dry-run: set `false` lalu restart `wifimon-agent` dan `wifimon-web`.
 
 ## DNS lewat WifiMon (opsi A, aktif sejak 8 Des 2026)

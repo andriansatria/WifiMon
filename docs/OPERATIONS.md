@@ -15,7 +15,7 @@ Placeholder: `<IP-laptop>` (mis. 192.168.100.x), `<user>` = profil Windows.
 | Kredensial modem | `ROUTER_CREDENTIALS_FILE` → file `KEY=value` di folder secrets dengan ACL terbatas (LocalSystem tidak melihat env user) |
 | Akses | `http://<IP-laptop>:8088` dari WiFi rumah; firewall hanya profil **Private** dan subnet LAN |
 | DNS | Agent dengar `0.0.0.0:53`, diteruskan ke modem |
-| Daya | Tidak tidur/hibernasi saat dicolok (`powercfg /change standby-timeout-ac 0`, `hibernate-timeout-ac 0`) |
+| Daya | Saat dicolok: tidak tidur/hibernasi (`powercfg /change standby-timeout-ac 0`, `hibernate-timeout-ac 0`) dan tutup layar = tidak melakukan apa-apa (`powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0` lalu `powercfg /setactive SCHEME_CURRENT`) |
 
 ## 2. Deploy / update
 
