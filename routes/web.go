@@ -15,6 +15,7 @@ import (
 	"app/handlers/devices"
 	"app/handlers/holidays"
 	"app/handlers/overrides"
+	"app/handlers/passwords"
 	"app/handlers/schedules"
 	"app/handlers/sessions"
 	"app/handlers/sites"
@@ -49,6 +50,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/bandwidth", bandwidth.Index).Name("bandwidth.index")
 		route.Get("/situs", sites.Index).Name("sites.index")
 		route.Get("/log", activity.Index).Name("activity.index")
+
+		route.Get("/akun/password", passwords.Edit).Name("password.edit")
+		route.Put("/akun/password", passwords.Update).Name("password.update")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

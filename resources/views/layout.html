@@ -74,10 +74,13 @@
             <p class="truncate text-sm font-medium">{{.Name}}</p>
             <p class="truncate text-xs text-muted">{{.Email}}</p>
         </div>
+        <div class="flex shrink-0 gap-1">
+        <a href="{{route "password.edit"}}" class="btn px-2" title="Ganti password" aria-label="Ganti password">{{icon "lock" "h-4 w-4"}}</a>
         <form method="POST" action="{{route "logout"}}">
             {{csrfField}}
             <button class="btn px-2" title="Keluar" aria-label="Keluar">{{icon "logout" "h-4 w-4"}}</button>
         </form>
+        </div>
     </div>
     {{end}}
 {{end}}
