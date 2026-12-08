@@ -46,6 +46,8 @@ Tanpa `laravel dev`: `go build -o wifimon.exe .` lalu jalankan dua proses:
 `wifimon.exe serve --host 127.0.0.1 --port 8088` dan `wifimon.exe wifimon:agent`.
 Hanya **satu** agent boleh jalan (satu sesi modem).
 
+Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi Windows harus **Private**, dan aturan firewall masuk TCP 8088 khusus profil Private dari `192.168.100.0/24`. Lalu buka `http://<IP-laptop>:8088`. IP laptop dari DHCP bisa berubah; sebaiknya dibuat tetap.
+
 ## Catatan penting
 
 - **Riwayat situs hanya terisi untuk perangkat yang memakai DNS WifiMon.** Default dengar di `127.0.0.1:15353` (uji lokal saja;
