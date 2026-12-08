@@ -14,7 +14,7 @@ Status per 8 Des 2026. Framework: Laravel for Go v0.2.0 (beta), dibuat dengan `l
 | Blokir MAC per perangkat | Tombol di halaman perangkat → `control_actions` → agent. |
 | Bandwidth | `traffic_samples` (selisih + bps, menangani wrap 32-bit & reset), rollup `traffic_hourly`. Sampel mentah disimpan 14 hari. |
 | DNS logger (`support/dnslog`) | Forwarder UDP/TCP (miekg/dns) → `DNS_UPSTREAM`. Mencatat waktu, IP klien, domain, tipe; ditandai MAC & SSID perangkat dari poll terakhir. Abaikan `.arpa/.local/.lan/.home` dan nama tanpa titik. Mentah 30 hari (`DNS_RETENTION_DAYS`), rollup harian `dns_daily` 1 tahun. Diuji lokal di `127.0.0.1:15353`. |
-| Halaman | Login, Dashboard (auto-refresh 30 dtk), Perangkat + detail (nama penanda, grup, situs 7 hari, blokir), Jadwal (jendela nyala, libur mingguan, tanggal libur, override), Bandwidth (1j/6j/24j/7h), Riwayat situs (filter perangkat/SSID/domain/rentang), Log aktivitas. Responsif HP. |
+| Halaman | Login, Dashboard (auto-refresh 30 dtk), Perangkat + detail (nama penanda, grup, situs 7 hari, blokir, "jangan catat riwayat situs" + hapus riwayat, penanda "perangkat ini"), Jadwal (jendela nyala, libur mingguan, tanggal libur, override), Bandwidth (1j/6j/24j/7h), Riwayat situs (filter perangkat/SSID/domain/rentang), Log aktivitas. Responsif HP. |
 | Tes | `go test ./...` — 11 tes fitur + unit parser/guard/queue/DNS. Semua memakai `ROUTER_DRIVER=fake`; tidak ada tulis ke modem. |
 
 ## Yang masih DRY-RUN

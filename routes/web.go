@@ -12,6 +12,8 @@ import (
 	"app/handlers/bandwidth"
 	"app/handlers/dashboard"
 	"app/handlers/deviceblocks"
+	"app/handlers/devicednslog"
+	"app/handlers/devicehistory"
 	"app/handlers/devices"
 	"app/handlers/holidays"
 	"app/handlers/overrides"
@@ -37,6 +39,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/perangkat/{device}", devices.Update).Name("devices.update")
 		route.Post("/perangkat/{device}/blokir", deviceblocks.Store).Name("deviceblocks.store")
 		route.Delete("/perangkat/{device}/blokir", deviceblocks.Destroy).Name("deviceblocks.destroy")
+		route.Post("/perangkat/{device}/abaikan-situs", devicednslog.Store).Name("devicednslog.store")
+		route.Delete("/perangkat/{device}/abaikan-situs", devicednslog.Destroy).Name("devicednslog.destroy")
+		route.Delete("/perangkat/{device}/riwayat-situs", devicehistory.Destroy).Name("devicehistory.destroy")
 
 		route.Get("/jadwal", schedules.Index).Name("schedules.index")
 		route.Post("/jadwal", schedules.Store).Name("schedules.store")

@@ -53,6 +53,8 @@
                     <td>
                         {{if .Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
                         {{if .Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+                        {{if .DNSLogExcluded}}<span class="badge badge-muted" title="Riwayat situs tidak dicatat">Tak dicatat</span>{{end}}
+                        {{if and .IP (eq (str .IP) $.MyIP)}}<span class="badge badge-ok">Perangkat ini</span>{{end}}
                     </td>
                     <td class="hidden sm:table-cell">{{.PortLabel}}{{with .RSSI}} <span class="text-xs text-muted">{{.}} dBm</span>{{end}}</td>
                     <td class="hidden md:table-cell">{{str .IP}}</td>

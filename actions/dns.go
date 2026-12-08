@@ -56,6 +56,9 @@ func SaveDNSQueries(ctx context.Context, queries []dnslog.Query) error {
 			"qtype":      q.Type,
 		}
 		if d, ok := byIP[q.ClientIP]; ok {
+			if d.DNSLogExcluded {
+				continue
+			}
 			row["mac"] = d.MAC
 			row["port"] = d.Port
 		}

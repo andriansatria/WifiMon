@@ -3,11 +3,14 @@ package feature_test
 import (
 	"net/url"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 
+	"app/actions"
 	"app/database/factories"
 	"app/models"
+	"app/support/dnslog"
 	"app/tests"
 )
 
@@ -59,4 +62,40 @@ func TestBlockingADeviceOnlyQueuesAnAction(t *testing.T) {
 
 	client.AssertDatabaseHas("control_actions", db.Values{"kind": models.ActionBlock, "target": device.MAC, "status": models.StatusPending})
 	client.AssertDatabaseHas("devices", db.Values{"id": device.ID, "blocked": false})
+}
+
+func TestExcludedDevicesAreNotLoggedAndHistoryCanBeDeleted(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	user := client.Create(factories.User)
+	device := createDevice(t, ctx, "02:00:00:00:00:21", "192.0.2.21", "SSID1")
+	other := createDevice(t, ctx, "02:00:00:00:00:22", "192.0.2.22", "SSID1")
+	path := "/perangkat/" + itoa(device.ID)
+
+	if err := actions.SaveDNSQueries(ctx, []dnslog.Query{{At: time.Now(), ClientIP: "192.0.2.21", Domain: "before.example", Type: "A"}}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&user).Post(path+"/abaikan-situs", url.Values{}).AssertRedirect(path)
+	client.AssertDatabaseHas("devices", db.Values{"id": device.ID, "dns_log_excluded": true})
+	client.ActingAs(&user).Get("/perangkat").AssertSee("Tak dicatat")
+	client.ActingAs(&user).Get(path).AssertOK().AssertSee("Catat lagi")
+
+	err := actions.SaveDNSQueries(ctx, []dnslog.Query{
+		{At: time.Now(), ClientIP: "192.0.2.21", Domain: "hidden.example", Type: "A"},
+		{At: time.Now(), ClientIP: "192.0.2.22", Domain: "kept.example", Type: "A"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseMissing("dns_queries", db.Values{"domain": "hidden.example"})
+	client.AssertDatabaseHas("dns_queries", db.Values{"domain": "kept.example", "mac": other.MAC})
+	client.AssertDatabaseHas("dns_queries", db.Values{"domain": "before.example", "mac": device.MAC})
+
+	client.ActingAs(&user).Post(path+"/riwayat-situs", url.Values{"_method": {"DELETE"}}).AssertRedirect(path)
+	client.AssertDatabaseMissing("dns_queries", db.Values{"mac": device.MAC})
+	client.AssertDatabaseHas("dns_queries", db.Values{"mac": other.MAC})
+
+	client.ActingAs(&user).Post(path+"/abaikan-situs", url.Values{"_method": {"DELETE"}}).AssertRedirect(path)
+	client.AssertDatabaseHas("devices", db.Values{"id": device.ID, "dns_log_excluded": false})
 }

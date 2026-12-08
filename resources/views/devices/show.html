@@ -12,7 +12,11 @@
     <div class="flex gap-2">
         {{if .Device.Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
         {{if .Device.Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+        {{if .Device.DNSLogExcluded}}<span class="badge badge-muted">Tak dicatat</span>{{end}}
     </div>
+    {{if .Current}}
+    <p class="w-full rounded-lg bg-accent-soft p-3 text-sm text-accent">Ini perangkat yang sedang Anda pakai untuk membuka halaman ini.</p>
+    {{end}}
 </div>
 
 <div class="grid gap-4 lg:grid-cols-3">
@@ -63,6 +67,19 @@
             {{if .Device.RandomMAC}}
                 <p class="mt-3 rounded-lg bg-warn-soft p-3 text-xs text-warn">MAC ini acak (fitur privasi HP). Blokir per-MAC bisa dilewati bila HP memakai MAC baru. Matikan “MAC acak” untuk jaringan ini di HP agar data & blokir konsisten.</p>
             {{end}}
+        </div>
+
+        <div class="card space-y-3 text-sm">
+            <h2 class="font-display font-semibold">Riwayat situs</h2>
+            {{if .Device.DNSLogExcluded}}
+                <p class="text-xs text-muted">Situs yang dibuka perangkat ini <strong>tidak dicatat</strong>. Internet tetap berjalan normal.</p>
+                <form method="POST" action="/perangkat/{{.Device.ID}}/abaikan-situs">{{csrfField}}{{methodField "DELETE"}}<button class="btn w-full">Catat lagi</button></form>
+            {{else}}
+                <p class="text-xs text-muted">Situs yang dibuka perangkat ini dicatat di Riwayat situs.</p>
+                <form method="POST" action="/perangkat/{{.Device.ID}}/abaikan-situs">{{csrfField}}<button class="btn w-full">Jangan catat riwayat situs</button></form>
+            {{end}}
+            <form method="POST" action="/perangkat/{{.Device.ID}}/riwayat-situs" onsubmit="return confirm('Hapus semua riwayat situs perangkat ini? Tidak bisa dibatalkan.')">{{csrfField}}{{methodField "DELETE"}}<button class="btn btn-danger w-full">Hapus riwayat perangkat ini</button></form>
+            {{if .Device.RandomMAC}}<p class="text-xs text-muted">MAC acak: bila HP memakai MAC baru, ia muncul sebagai perangkat baru dan perlu diatur lagi.</p>{{end}}
         </div>
 
         <div class="card text-sm">

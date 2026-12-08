@@ -25,6 +25,7 @@ type IndexPage struct {
 	Filters Filters
 	Ports   []string
 	Groups  map[int64]string
+	MyIP    string
 }
 
 func Index(r *web.Request) *web.Response {
@@ -65,7 +66,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := IndexPage{Devices: devices, Filters: filters, Ports: ports, Groups: groups}
+	page := IndexPage{Devices: devices, Filters: filters, Ports: ports, Groups: groups, MyIP: r.IP()}
 	res := web.View("devices.index", page)
 	if r.Header.Get("HX-Request") != "" {
 		res = res.Fragment("rows")
@@ -80,6 +81,7 @@ type ShowPage struct {
 	Domains []Domain
 	Actions []models.ControlAction
 	Writes  bool
+	Current bool
 }
 
 type Domain struct {
@@ -94,7 +96,11 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := ShowPage{Device: device, Writes: services.From(r).WifiMon.RouterWrite}
+	page := ShowPage{
+		Device:  device,
+		Writes:  services.From(r).WifiMon.RouterWrite,
+		Current: device.IP != nil && *device.IP == r.IP(),
+	}
 	if device.DeviceGroupID != nil {
 		group, err := model.Find[models.DeviceGroup](r, *device.DeviceGroupID)
 		if err != nil {
