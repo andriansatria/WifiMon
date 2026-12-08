@@ -62,7 +62,7 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 ## Hal terbuka
 
 1. Persetujuan untuk menyalakan `WIFIMON_ROUTER_WRITE` (SSID on/off sesuai jadwal; blokir MAC).
-2. Keputusan cara mengarahkan DNS HP anak ke WifiMon (opsi A/B) + IP tetap laptop.
+2. DNS: opsi A sudah aktif (lihat bagian "DNS lewat WifiMon").
 3. Agent & server belum dipasang sebagai layanan Windows (mulai otomatis saat boot) — belum dibuat.
 4. Ganti password: menu gembok di samping tombol keluar (`/akun/password`). Tambah user: `laravel user:create`.
 5. Jendela jadwal per grup/perangkat (saat ini hanya SSID anak); blokir terjadwal per perangkat (mis. TV) belum ada.
@@ -77,3 +77,11 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 - Backup harian: tugas Task Scheduler "WifiMon Backup" (SYSTEM, 02:00) menjalankan `deploy\windows\backup.ps1` dengan `-EnvFile` dan `-BackupDir` eksplisit (SYSTEM punya `%USERPROFILE%` sendiri). pg_dump format custom, simpan 14 hari.
 - Laptop tidak tidur/hibernasi saat dicolok listrik (`powercfg /change standby-timeout-ac 0` dan `hibernate-timeout-ac 0`).
 - `WIFIMON_ROUTER_WRITE` tetap `false` sampai ada konfirmasi terpisah.
+
+## DNS lewat WifiMon (opsi A, aktif sejak 8 Des 2026)
+
+- Agent produksi mendengarkan DNS di `0.0.0.0:53` (`DNS_LISTEN` di `.env` rilis), diteruskan ke modem. Firewall: aturan "WifiMon DNS 53 UDP/TCP (LAN)", hanya profil Private dan subnet LAN.
+- Modem: reservasi DHCP statis untuk laptop (IP tetap), dan DNS pool utama DHCP = `<IP laptop>,<IP modem>` (`set.cgi?z=...LANHostConfigManagement`, hanya `z.X_HW_DNSList`). Nilai lama: kosong (klien memakai modem).
+- Perangkat memakai DNS baru setelah tersambung ulang ke WiFi atau saat lease DHCP diperbarui (lease 24 jam).
+- DNS cadangan = modem: bila laptop mati, internet tetap jalan, tetapi sebagian query bisa lewat cadangan dan tidak tercatat.
+- Mengembalikan: kosongkan DNS di halaman DHCP modem (atau skrip discovery `s6-dhcp-dns.js --revert`), hapus reservasi statis di halaman Static DHCP, lalu set `DNS_LISTEN` kembali ke `127.0.0.1:15353` dan restart `wifimon-agent`.
