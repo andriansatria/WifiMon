@@ -1,0 +1,21 @@
+<service>
+  <id>wifimon-web</id>
+  <name>WifiMon Web</name>
+  <description>WifiMon web UI (read-only monitor; modem writes follow WIFIMON_ROUTER_WRITE).</description>
+  <executable>%BASE%\wifimon.exe</executable>
+  <arguments>serve --host 0.0.0.0 --port 8088</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <depend>postgresql-x64-18</depend>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>25 sec</stoptimeout>
+  <logpath>%BASE%\storage\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

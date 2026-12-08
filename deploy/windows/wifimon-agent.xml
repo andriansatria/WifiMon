@@ -1,0 +1,21 @@
+<service>
+  <id>wifimon-agent</id>
+  <name>WifiMon Agent</name>
+  <description>WifiMon modem poller, scheduler and DNS logger. Only one instance may run (single modem admin session).</description>
+  <executable>%BASE%\wifimon.exe</executable>
+  <arguments>wifimon:agent</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <depend>postgresql-x64-18</depend>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>25 sec</stoptimeout>
+  <logpath>%BASE%\storage\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

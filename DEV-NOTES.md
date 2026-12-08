@@ -64,6 +64,15 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 1. Persetujuan untuk menyalakan `WIFIMON_ROUTER_WRITE` (SSID on/off sesuai jadwal; blokir MAC).
 2. Keputusan cara mengarahkan DNS HP anak ke WifiMon (opsi A/B) + IP tetap laptop.
 3. Agent & server belum dipasang sebagai layanan Windows (mulai otomatis saat boot) — belum dibuat.
-4. Belum ada halaman kelola user/ubah password (pakai `laravel user:create`).
+4. Ganti password: menu gembok di samping tombol keluar (`/akun/password`). Tambah user: `laravel user:create`.
 5. Jendela jadwal per grup/perangkat (saat ini hanya SSID anak); blokir terjadwal per perangkat (mis. TV) belum ada.
 6. Repeater pihak ketiga tidak terkelola modem; klien di belakangnya terlihat sebagai IP repeater saja.
+
+## Production di laptop (Windows)
+
+- Salinan rilis terpisah di `%USERPROFILE%\wifimon-app` (exe + `public/` + `.env` production), sehingga edit di repo tidak mengganggu aplikasi yang sedang jalan.
+- Dua layanan Windows lewat WinSW: `wifimon-web` (`serve --host 0.0.0.0 --port 8088`) dan `wifimon-agent`. Start otomatis (delayed), restart bila gagal, log bergulir di `wifimon-app\storage\logs`.
+- Layanan berjalan sebagai LocalSystem sehingga tidak melihat env user; kredensial modem dibaca dari `ROUTER_CREDENTIALS_FILE` (file `KEY=value` di folder secrets, ACL terbatas).
+- Pasang/perbarui: `deploy\windows\deploy.ps1` (PowerShell Admin; pertama kali dengan `-WinSW <path WinSW-x64.exe>`).
+- Backup harian: `deploy\windows\backup.ps1` (pg_dump format custom ke `%USERPROFILE%\wifimon-backups`, simpan 14 hari) via Task Scheduler.
+- `WIFIMON_ROUTER_WRITE` tetap `false` sampai ada konfirmasi terpisah.

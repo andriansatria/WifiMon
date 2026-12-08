@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -61,10 +62,11 @@ func New(env *config.Env, app *laravel.App) Services {
 	case "fake":
 		driver = router.NewFake()
 	default:
+		user, pass := routerCredentials(env.String("ROUTER_USER", ""), env.String("ROUTER_PASS", ""), env.String("ROUTER_CREDENTIALS_FILE", ""))
 		driver = router.NewHuawei(
 			env.String("ROUTER_URL", "https://192.168.100.1:80"),
-			env.String("ROUTER_USER", ""),
-			env.String("ROUTER_PASS", ""),
+			user,
+			pass,
 			cfg.BlockSlots,
 		)
 	}
@@ -100,4 +102,33 @@ func slots(s string) []int {
 		}
 	}
 	return out
+}
+
+// routerCredentials falls back to a KEY=value file when the variables are unset, so a
+// Windows service (which does not see the user's environment) can still log in.
+func routerCredentials(user, pass, file string) (string, string) {
+	if (user != "" && pass != "") || file == "" {
+		return user, pass
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return user, pass
+	}
+	for _, line := range strings.Split(strings.TrimPrefix(string(data), "\ufeff"), "\n") {
+		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if !ok {
+			continue
+		}
+		switch strings.TrimSpace(key) {
+		case "ROUTER_USER":
+			if user == "" {
+				user = strings.TrimSpace(value)
+			}
+		case "ROUTER_PASS":
+			if pass == "" {
+				pass = strings.TrimSpace(value)
+			}
+		}
+	}
+	return user, pass
 }
