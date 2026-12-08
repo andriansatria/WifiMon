@@ -13,7 +13,7 @@ Placeholder: `<IP-laptop>` (mis. 192.168.100.x), `<user>` = profil Windows.
 | Pembungkus | WinSW 2.12, LocalSystem, Automatic (delayed), bergantung `postgresql-x64-18`, restart saat gagal 10/30/60 dtk |
 | Database | PostgreSQL 18 lokal (`DATABASE_URL` di `.env` rilis) |
 | Kredensial modem | `ROUTER_CREDENTIALS_FILE` → file `KEY=value` di folder secrets dengan ACL terbatas (LocalSystem tidak melihat env user) |
-| Akses | `http://<IP-laptop>:8088` dari WiFi rumah; firewall hanya profil **Private** dan subnet LAN |
+| Akses | `http://<IP-laptop>:8088` dari WiFi rumah (firewall: profil **Private**, subnet LAN). Dari luar rumah lewat **Tailscale**: `http://<nama-tailscale>:8088`; aturan firewall terpisah TCP 8088 hanya dari `100.64.0.0/10` dan `fd7a:115c:a1e0::/48`; nama/IP Tailscale didaftarkan di `APP_TRUSTED_HOSTS` (host lain dijawab 400). Port DNS 53 tidak dibuka ke Tailscale |
 | DNS | Agent dengar `0.0.0.0:53`, diteruskan ke modem |
 | Daya | Dicolok **dan** baterai: tidak tidur/hibernasi otomatis, tutup layar = tidak melakukan apa-apa (`powercfg /set{ac,dc}valueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0`, `... SUB_BUTTONS LIDACTION 0`, lalu `powercfg /setactive SCHEME_CURRENT`). Baterai kritis tetap Hibernate agar database tidak mati mendadak |
 

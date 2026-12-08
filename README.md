@@ -87,6 +87,7 @@ Variabel framework standar (APP_*, DATABASE_URL, SESSION_*, dll.) mengikuti `.en
 | `DNS_LISTEN` | `127.0.0.1:15353` | Alamat dengar (produksi: `0.0.0.0:53`) |
 | `DNS_UPSTREAM` | `192.168.100.1:53` | Tujuan penerusan query |
 | `DNS_RETENTION_DAYS` | `30` | Umur query mentah; rollup harian disimpan 1 tahun |
+| `APP_TRUSTED_HOSTS` | kosong | Host tambahan selain `APP_URL` yang dilayani di production (mis. nama & IP Tailscale), dipisah koma |
 
 ## Lisensi
 
