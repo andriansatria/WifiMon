@@ -8,7 +8,7 @@
     <p class="text-sm text-muted">Urutan prioritas: override manual → hari libur (nyala seharian) → jadwal nyala hari kerja → nyala (default bila hari itu tanpa jadwal).</p>
 </div>
 
-<div class="grid gap-4 lg:grid-cols-3">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
     <div class="card lg:col-span-1">
         <p class="label">Status sekarang</p>
         <p class="font-display text-2xl font-bold {{if .Decision.Enabled}}text-ok{{else}}text-warn{{end}}">{{if .Decision.Enabled}}Seharusnya nyala{{else}}Seharusnya mati{{end}}</p>
@@ -27,7 +27,7 @@
                 <form method="POST" action="/override/{{.ID}}">{{csrfField}}{{methodField "DELETE"}}<button class="btn">Batalkan</button></form>
             </div>
         {{end}}
-        <form method="POST" action="/override" class="grid gap-3 sm:grid-cols-4">
+        <form method="POST" action="/override" class="grid grid-cols-1 gap-3 sm:grid-cols-4">
             {{csrfField}}
             <div>
                 <label class="label" for="state">Paksa</label>
@@ -79,7 +79,7 @@
                     <label class="flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-sm"><input type="checkbox" name="days[]" value="{{.Number}}"{{if and (ge .Number 1) (le .Number 5)}} checked{{end}}> {{.Name}}</label>
                 {{end}}
             </div>
-            <div class="grid gap-3 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div><label class="label" for="starts_at">Mulai</label><input class="input" type="time" id="starts_at" name="starts_at" value="16:00" required></div>
                 <div><label class="label" for="ends_at">Selesai</label><input class="input" type="time" id="ends_at" name="ends_at" value="20:00" required></div>
                 <div class="flex items-end"><button class="btn btn-primary w-full">{{icon "plus" "h-4 w-4"}} Tambah</button></div>

@@ -19,13 +19,13 @@
     {{end}}
 </div>
 
-<div class="grid gap-4 lg:grid-cols-3">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
     <div class="space-y-4 lg:col-span-2">
         <form method="POST" action="/perangkat/{{.Device.ID}}" class="card space-y-4">
             {{csrfField}}
             {{methodField "PUT"}}
             <h2 class="font-display font-semibold">Nama penanda</h2>
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                     <label class="label" for="alias">Nama penanda</label>
                     <input class="input" id="alias" name="alias" maxlength="60" value="{{old "alias" (str .Device.Alias)}}" placeholder="mis. HP Kakak">

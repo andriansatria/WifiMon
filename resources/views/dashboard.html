@@ -20,7 +20,7 @@
 
 {{define "live"}}
 <div id="live" hx-get="/" hx-trigger="every 30s" hx-swap="outerHTML">
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="card">
             <p class="label">{{slotLabel .KidsSlot}}</p>
             {{if .KidsSeen}}
