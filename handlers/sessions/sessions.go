@@ -15,7 +15,7 @@ type Login struct {
 
 func (f *Login) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email),
+		rule.Field(&f.Email, rule.Required, rule.Max(255)),
 		rule.Field(&f.Password, rule.Required),
 	)
 }

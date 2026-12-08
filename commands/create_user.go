@@ -27,7 +27,7 @@ func (*CreateUser) Description() string { return "Create a WifiMon login" }
 
 func (u *CreateUser) Flags(flags *flag.FlagSet) {
 	flags.StringVar(&u.name, "name", "Admin", "Display name")
-	flags.StringVar(&u.email, "email", "", "Login email")
+	flags.StringVar(&u.email, "email", "", "Login email or username")
 }
 
 func (u *CreateUser) Run(ctx context.Context, c *console.Console) error {

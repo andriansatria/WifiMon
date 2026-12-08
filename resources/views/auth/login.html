@@ -21,8 +21,8 @@
                 <p class="text-sm text-muted">Monitoring &amp; kontrol Wi-Fi rumah.</p>
             </div>
             <div>
-                <label class="label" for="email">Email</label>
-                <input class="input" id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required autofocus>
+                <label class="label" for="email">Email atau nama pengguna</label>
+                <input class="input" id="email" name="email" type="text" autocapitalize="none" spellcheck="false" value="{{old "email"}}" autocomplete="username" required autofocus>
                 {{with error "email"}}<p class="mt-1 text-xs text-bad">{{.}}</p>{{end}}
             </div>
             <div>

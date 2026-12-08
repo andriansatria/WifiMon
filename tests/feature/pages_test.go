@@ -99,3 +99,13 @@ func TestExcludedDevicesAreNotLoggedAndHistoryCanBeDeleted(t *testing.T) {
 	client.ActingAs(&user).Post(path+"/abaikan-situs", url.Values{"_method": {"DELETE"}}).AssertRedirect(path)
 	client.AssertDatabaseHas("devices", db.Values{"id": device.ID, "dns_log_excluded": false})
 }
+
+func TestUsersCanLogInWithAUsername(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	if _, err := db.Table("users").WhereEq("id", user.ID).Update(client.Context(), db.Values{"email": "ibu"}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Post("/login", url.Values{"email": {"IBU"}, "password": {"password"}}).AssertRedirect("/")
+}
