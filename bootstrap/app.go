@@ -1,13 +1,14 @@
 package bootstrap
 
 import (
+	"context"
+	"html/template"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
-	"go.laravel.com/inertia"
-	"go.laravel.com/web"
 
 	"app/commands"
 	"app/database/migrations"
@@ -19,6 +20,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/viewfuncs"
 )
 
 func Options() laravel.Options {
@@ -31,13 +33,11 @@ func Options() laravel.Options {
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
-
-			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
-			})
 		},
 		Views: resources.Views,
+		ViewFuncs: func(ctx context.Context) template.FuncMap {
+			return viewfuncs.Funcs(func() *services.WifiMon { return &services.From(ctx).WifiMon })
+		},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -46,16 +46,10 @@ func Options() laravel.Options {
 
 		Commands:  commands.All,
 		Schedule:  commands.Schedule,
+		Ticks:     commands.Ticks,
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
 		Services: laravel.BuildServices(services.New),
 	}
-}
-
-func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-	}, nil
 }

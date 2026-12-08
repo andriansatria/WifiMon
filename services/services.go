@@ -2,17 +2,102 @@ package services
 
 import (
 	"context"
+	"strconv"
+	"strings"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+
+	"app/models"
+	"app/support/dnslog"
+	"app/support/router"
 )
 
-type Services struct{}
+type Services struct {
+	WifiMon WifiMon
+	Router  *router.Queue
+	DNS     *dnslog.Buffer
+}
+
+// WifiMon holds the monitor's own settings, read from the environment.
+type WifiMon struct {
+	Location        *time.Location
+	RouterWrite     bool
+	KidsSlot        int
+	TrafficInterval time.Duration
+	DeviceInterval  time.Duration
+	BlockSlots      []int
+
+	DNSEnabled       bool
+	DNSListen        string
+	DNSUpstream      string
+	DNSRetentionDays int
+}
 
 func New(env *config.Env, app *laravel.App) Services {
-	return Services{}
+	loc, err := time.LoadLocation(env.String("WIFIMON_TIMEZONE", "Asia/Jakarta"))
+	if err != nil {
+		loc = time.FixedZone("WIB", 7*3600)
+	}
+
+	cfg := WifiMon{
+		Location:         loc,
+		RouterWrite:      env.Bool("WIFIMON_ROUTER_WRITE", false),
+		KidsSlot:         env.Int("WIFIMON_KIDS_SSID_SLOT", 2),
+		TrafficInterval:  time.Duration(env.Int("WIFIMON_TRAFFIC_INTERVAL", 45)) * time.Second,
+		DeviceInterval:   time.Duration(env.Int("WIFIMON_DEVICE_INTERVAL", 90)) * time.Second,
+		BlockSlots:       slots(env.String("WIFIMON_BLOCK_SSID_SLOTS", "1,2,5")),
+		DNSEnabled:       env.Bool("DNS_ENABLED", true),
+		DNSListen:        env.String("DNS_LISTEN", "127.0.0.1:5353"),
+		DNSUpstream:      env.String("DNS_UPSTREAM", "192.168.100.1:53"),
+		DNSRetentionDays: env.Int("DNS_RETENTION_DAYS", 30),
+	}
+
+	models.SSIDNames = ssidNames(env.String("WIFIMON_SSID_NAMES", ""))
+
+	var driver router.Driver
+	switch env.String("ROUTER_DRIVER", "huawei") {
+	case "fake":
+		driver = router.NewFake()
+	default:
+		driver = router.NewHuawei(
+			env.String("ROUTER_URL", "https://192.168.100.1:80"),
+			env.String("ROUTER_USER", ""),
+			env.String("ROUTER_PASS", ""),
+			cfg.BlockSlots,
+		)
+	}
+
+	return Services{
+		WifiMon: cfg,
+		Router:  router.NewQueue(driver, cfg.RouterWrite, time.Duration(env.Int("ROUTER_BUSY_BACKOFF", 180))*time.Second),
+		DNS:     dnslog.NewBuffer(20000),
+	}
 }
 
 func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
+}
+
+// ssidNames parses "1=Home,2=Home-kids".
+func ssidNames(s string) map[int]string {
+	names := map[int]string{}
+	for _, p := range strings.Split(s, ",") {
+		slot, name, ok := strings.Cut(strings.TrimSpace(p), "=")
+		if n, err := strconv.Atoi(slot); ok && err == nil {
+			names[n] = name
+		}
+	}
+	return names
+}
+
+func slots(s string) []int {
+	var out []int
+	for _, p := range strings.Split(s, ",") {
+		if n, err := strconv.Atoi(strings.TrimSpace(p)); err == nil {
+			out = append(out, n)
+		}
+	}
+	return out
 }

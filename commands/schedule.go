@@ -6,6 +6,5 @@ import (
 	"go.laravel.com/schedule"
 )
 
-func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.Command("inspire").Hourly()
-}
+// Schedule is empty: WifiMon's periodic work runs as ticks inside wifimon:agent.
+func Schedule(ctx context.Context, s *schedule.Schedule) {}
