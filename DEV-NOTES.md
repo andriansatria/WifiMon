@@ -1,6 +1,6 @@
 # WifiMon — catatan pengembangan (Stage 3)
 
-Status per 8 Des 2026. Framework: Laravel for Go v0.2.0 (beta), dibuat dengan `laravel new WifiMon --go`
+Status per 9 Des 2026. Dokumentasi lengkap: README.md dan folder `docs/`. Framework: Laravel for Go v0.2.0 (beta), dibuat dengan `laravel new WifiMon --go`
 (Laravel CLI 0.5.2). UI memakai `html/template` + htmx + Tailwind v4 + Chart.js (React/Inertia bawaan dihapus).
 
 ## Yang sudah jalan
@@ -61,9 +61,9 @@ Akses dari HP (WiFi rumah): jalankan server dengan `--host 0.0.0.0`, profil WiFi
 
 ## Hal terbuka
 
-1. Persetujuan untuk menyalakan `WIFIMON_ROUTER_WRITE` (SSID on/off sesuai jadwal; blokir MAC).
+1. ~~Persetujuan `WIFIMON_ROUTER_WRITE`~~ — aktif sejak 9 Des 2026 00:02.
 2. DNS: opsi A sudah aktif (lihat bagian "DNS lewat WifiMon").
-3. Agent & server belum dipasang sebagai layanan Windows (mulai otomatis saat boot) — belum dibuat.
+3. ~~Layanan Windows~~ — terpasang (lihat docs/OPERATIONS.md).
 4. Ganti password: menu gembok di samping tombol keluar (`/akun/password`). Tambah user: `laravel user:create`.
 5. Jendela jadwal per grup/perangkat (saat ini hanya SSID anak); blokir terjadwal per perangkat (mis. TV) belum ada.
 6. Repeater pihak ketiga tidak terkelola modem; klien di belakangnya terlihat sebagai IP repeater saja.

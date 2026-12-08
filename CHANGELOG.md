@@ -1,0 +1,34 @@
+# Changelog
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/). Waktu = WIB. Belum ada tag versi; acuan = commit.
+
+## [Unreleased]
+
+### Ditambahkan
+- Dokumentasi: README, `docs/` (arsitektur, driver modem, operasional, keputusan, pengujian), changelog.
+
+## 2026-12-09
+
+### Ditambahkan
+- `e81a5da` 00:23 — Sakelar per perangkat **"Jangan catat riwayat situs"** (`devices.dns_log_excluded`), tombol "Hapus riwayat perangkat ini", penanda "Perangkat ini" dan lencana "Tak dicatat". Migrasi `2026_12_09_000000_add_dns_log_excluded_to_devices`. Di-deploy 00:23.
+
+### Diubah (operasional)
+- `4fb0f48` 00:05 — Catatan: `WIFIMON_ROUTER_WRITE=true` di produksi sejak 00:02 (jadwal SSID anak + blokir MAC, disetujui pemilik).
+
+## 2026-12-08
+
+### Ditambahkan
+- `7cb039a` 23:53 — Dokumentasi DNS lewat WifiMon (opsi A) + cara mengembalikan.
+- `f3ad1ee` 23:49 — Dokumentasi task backup & pengaturan daya.
+- `6556af0` 23:43 — Skrip deploy Windows (WinSW: `wifimon-web`, `wifimon-agent`), skrip backup pg_dump, `ROUTER_CREDENTIALS_FILE`.
+- `0d2fbeb` 23:40 — Halaman ganti password (`/akun/password`).
+- `9256665` 23:30 — Dokumentasi akses dari HP (LAN).
+- `a8795a3` 23:23 — Halaman UI (dashboard, perangkat, jadwal, bandwidth, situs, log), tes fitur, DEV-NOTES.
+- `3654147` 23:05 — Driver modem Huawei, poller, penjadwal, antrean kontrol, DNS logger, tabel WifiMon.
+- `f09c6ff` 22:54 — Kerangka Laravel for Go (`laravel new --go`).
+
+### Perbaikan / insiden
+- Server hanya dengar 127.0.0.1 → tidak bisa dari HP: bind `0.0.0.0`, profil Private, aturan firewall LAN.
+- Aturan BLOCK otomatis Windows untuk `wifimon.exe` / `wifimon.new.exe` → dinonaktifkan (dengan persetujuan).
+- Error 500 setelah view baru dipakai binary lama → produksi dipindah ke folder rilis terpisah.
+- Task backup gagal sebagai SYSTEM (`%USERPROFILE%` berbeda) → argumen path eksplisit.

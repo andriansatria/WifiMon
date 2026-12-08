@@ -1,34 +1,93 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# WifiMon
 
-## About Laravel
+Aplikasi web rumahan untuk **memantau dan mengendalikan** modem ONT Huawei HG8145X6 (kelas HG8145X6-10)
+dari laptop yang selalu menyala di jaringan rumah. Dibangun dengan Laravel for Go (beta) + PostgreSQL,
+UI server-rendered (html/template + htmx + Tailwind + Chart.js), bisa dibuka dari HP di WiFi rumah.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+> Status: produksi di satu laptop Windows sejak 8–9 Des 2026. Kode publik; konfigurasi rumah (IP, MAC, SSID, kredensial) tidak ada di repo.
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Area | Isi |
+|---|---|
+| Perangkat | Daftar perangkat dari modem (online/offline, SSID/port, IP, RSSI, MAC acak), nama penanda, grup, penanda "Perangkat ini" |
+| Bandwidth | Laju WAN & per SSID (sampel tiap ~45 dtk), grafik 1j/6j/24j/7h, rollup per jam |
+| Jadwal SSID anak | Jendela nyala per hari kerja, libur mingguan & tanggal libur (nyala seharian), override manual sementara |
+| Blokir | Blokir/buka blokir MAC per perangkat (filter MAC WiFi modem) |
+| Riwayat situs | DNS forwarder yang mencatat domain per perangkat/SSID; per perangkat bisa "jangan catat" dan hapus riwayat |
+| Log aktivitas | Setiap keputusan jadwal, perintah ke modem (dry-run/sukses/gagal), peringatan agent |
+| Akun | Login, ganti password (`/akun/password`), user dibuat lewat CLI |
 
-## Learning Laravel
+Semua penulisan ke modem melewati satu pintu (`router.Guard`) dan **dry-run** kecuali `WIFIMON_ROUTER_WRITE=true`.
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+## Dokumentasi
 
-## Code of Conduct
+| Dokumen | Untuk |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Komponen, siklus agent, aturan jadwal, model data, alur DNS |
+| [docs/MODEM-DRIVER.md](docs/MODEM-DRIVER.md) | Endpoint HTTP modem, alur login/token, operasi tulis, keanehan firmware |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Runbook: layanan Windows, deploy, backup/restore, log, troubleshooting |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Catatan keputusan arsitektur (ADR) |
+| [docs/TESTING.md](docs/TESTING.md) | Cara menjalankan tes dan cakupannya |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat perubahan |
+| [DEV-NOTES.md](DEV-NOTES.md) | Catatan kerja harian pengembang |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Kebutuhan
 
-## Security Vulnerabilities
+- Go 1.27+ (diuji 1.27.4), Node 22+ (untuk build aset; diuji 26.x)
+- PostgreSQL (diuji 18.4)
+- Laravel CLI (opsional; tanpa CLI pakai `go run . <perintah>`)
+- Modem Huawei HG8145X6 dengan akun admin web; laptop di LAN modem
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Mulai cepat (pengembangan)
 
-## License
+```sh
+cp .env.example .env              # isi DATABASE_URL, APP_KEY, WIFIMON_SSID_NAMES
+laravel key:generate
+npm install && npm run build
+laravel migrate
+laravel user:create --email you@example.com --name "Nama"   # password acak dicetak sekali
+# kredensial modem di environment user OS (bukan .env):
+#   ROUTER_USER=...  ROUTER_PASS=...
+laravel router:probe              # uji baca modem sekali (hanya angka)
+laravel dev                       # server + agent + vite
+```
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Produksi (layanan Windows): lihat [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+## Perintah aplikasi
+
+| Perintah | Fungsi |
+|---|---|
+| `serve --host H --port P` | Server web |
+| `wifimon:agent` | Proses latar: poll modem, jadwal, antrean kontrol, DNS logger, rollup/prune. **Hanya satu yang boleh jalan.** |
+| `user:create --email --name` | Buat user (password acak dicetak) |
+| `router:probe` | Uji baca modem (tanpa MAC/IP di output) |
+| `migrate [--force]` | Migrasi database (wajib `--force` di production) |
+
+## Konfigurasi WifiMon (`.env`)
+
+Variabel framework standar (APP_*, DATABASE_URL, SESSION_*, dll.) mengikuti `.env.example`. Khusus WifiMon:
+
+| Kunci | Default | Keterangan |
+|---|---|---|
+| `ROUTER_DRIVER` | `huawei` | `huawei` atau `fake` (tes) |
+| `ROUTER_URL` | `https://192.168.100.1:80` | Alamat web admin modem (sertifikat self-signed) |
+| `ROUTER_USER` / `ROUTER_PASS` | – | **Jangan di `.env`.** Ambil dari environment user OS |
+| `ROUTER_CREDENTIALS_FILE` | kosong | File `KEY=value` berisi ROUTER_USER/ROUTER_PASS, dipakai bila env kosong (layanan LocalSystem) |
+| `ROUTER_BUSY_BACKOFF` | `180` | Detik menunggu bila modem menjawab "user lain sudah login" |
+| `WIFIMON_ROUTER_WRITE` | `false` | `true` = perintah benar-benar dikirim ke modem |
+| `WIFIMON_TIMEZONE` | `Asia/Jakarta` | Zona waktu jadwal & rollup harian |
+| `WIFIMON_KIDS_SSID_SLOT` | `2` | Slot WLANConfiguration untuk SSID anak |
+| `WIFIMON_BLOCK_SSID_SLOTS` | `1,2,5` | SSID yang diberi entri filter MAC saat blokir |
+| `WIFIMON_SSID_NAMES` | kosong | Label tampilan per slot, mis. `1=Rumah,2=Rumah-anak,5=Rumah_5G` |
+| `WIFIMON_TRAFFIC_INTERVAL` | `45` | Detik antar sampel bandwidth |
+| `WIFIMON_DEVICE_INTERVAL` | `90` | Detik antar baca daftar perangkat |
+| `DNS_ENABLED` | `true` | Nyalakan DNS logger di agent |
+| `DNS_LISTEN` | `127.0.0.1:15353` | Alamat dengar (produksi: `0.0.0.0:53`) |
+| `DNS_UPSTREAM` | `192.168.100.1:53` | Tujuan penerusan query |
+| `DNS_RETENTION_DAYS` | `30` | Umur query mentah; rollup harian disimpan 1 tahun |
+
+## Lisensi
+
+MIT (mengikuti kerangka Laravel for Go).
