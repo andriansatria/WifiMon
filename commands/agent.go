@@ -62,6 +62,7 @@ func onAgent(host laravel.Host) bool {
 var Ticks = []laravel.Tick{
 	{Name: "wifimon-router-cycle", Every: 15 * time.Second, Immediately: true, When: onAgent, Run: actions.RouterCycle},
 	{Name: "wifimon-reconcile", Every: time.Minute, When: onAgent, Run: actions.Reconcile},
+	{Name: "wifimon-block-expiry", Every: 30 * time.Second, When: onAgent, Run: actions.ExpireBlocks},
 	{Name: "wifimon-dns-flush", Every: 5 * time.Second, RunOnShutdown: true, When: onAgent, Run: actions.FlushDNS},
 	{Name: "wifimon-rollup", Every: 5 * time.Minute, Immediately: true, When: onAgent, Run: rollup},
 	{Name: "wifimon-prune", Every: time.Hour, When: onAgent, Run: prune},

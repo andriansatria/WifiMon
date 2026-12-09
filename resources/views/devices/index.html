@@ -52,7 +52,7 @@
                     </td>
                     <td>
                         {{if .Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
-                        {{if .Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+                        {{if .BlockedUntil}}<span class="badge badge-warn">Diblokir s/d {{local "15:04" .BlockedUntil}}</span>{{else if .Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
                         {{if .DNSLogExcluded}}<span class="badge badge-muted" title="Riwayat situs tidak dicatat">Tak dicatat</span>{{end}}
                         {{if and .IP (eq (str .IP) $.MyIP)}}<span class="badge badge-ok">Perangkat ini</span>{{end}}
                     </td>

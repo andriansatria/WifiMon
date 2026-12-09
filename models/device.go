@@ -22,6 +22,7 @@ type Device struct {
 	RSSI           *int64     `json:"rssi" db:"rssi"`
 	Blocked        bool       `json:"blocked"`
 	DNSLogExcluded bool       `json:"dns_log_excluded" db:"dns_log_excluded"`
+	BlockedUntil   *time.Time `json:"blocked_until" db:"blocked_until"`
 	FirstSeenAt    *time.Time `json:"first_seen_at"`
 	LastSeenAt     *time.Time `json:"last_seen_at"`
 	CreatedAt      time.Time  `json:"created_at"`

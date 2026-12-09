@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 	"app/services"
 )
@@ -76,14 +77,23 @@ func Index(r *web.Request) *web.Response {
 }
 
 type ShowPage struct {
-	Device  models.Device
-	Group   string
-	Groups  []string
-	Domains []Domain
-	Actions []models.ControlAction
-	Writes  bool
-	Current bool
+	Device    models.Device
+	Group     string
+	Groups    []string
+	Domains   []Domain
+	Actions   []models.ControlAction
+	Writes    bool
+	Current   bool
+	Durations []Duration
 }
+
+// Duration is one temporary-block button.
+type Duration struct {
+	Minutes int
+	Label   string
+}
+
+var durations = []Duration{{5, "5 menit"}, {30, "30 menit"}, {60, "1 jam"}}
 
 type Domain struct {
 	Domain  string `json:"domain"`
@@ -98,9 +108,10 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	page := ShowPage{
-		Device:  device,
-		Writes:  services.From(r).WifiMon.RouterWrite,
-		Current: device.IP != nil && *device.IP == r.IP(),
+		Device:    device,
+		Writes:    services.From(r).WifiMon.RouterWrite,
+		Current:   device.IP != nil && *device.IP == r.IP(),
+		Durations: durations,
 	}
 	if device.DeviceGroupID != nil {
 		group, err := model.Find[models.DeviceGroup](r, *device.DeviceGroupID)
@@ -166,8 +177,12 @@ func Update(r *web.Request) *web.Response {
 		values["device_group_id"] = id
 	}
 
+	oldLabel := device.Label()
 	if err := model.Update(r, &device, values); err != nil {
 		return web.Fail(err)
+	}
+	if newLabel := device.Label(); newLabel != oldLabel {
+		actions.Log(r, "info", "perangkat", "Nama perangkat %s diubah: %s → %s", device.MAC, oldLabel, newLabel)
 	}
 
 	return web.RedirectRoute("devices.show", "device", device.ID).With("status", "Perangkat disimpan.")

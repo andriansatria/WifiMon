@@ -11,7 +11,7 @@
     </div>
     <div class="flex gap-2">
         {{if .Device.Online}}<span class="badge badge-ok">Online</span>{{else}}<span class="badge badge-muted">Offline</span>{{end}}
-        {{if .Device.Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
+        {{if .Device.BlockedUntil}}<span class="badge badge-warn">Diblokir s/d {{local "15:04" .Device.BlockedUntil}}</span>{{else if .Device.Blocked}}<span class="badge badge-bad">Diblokir</span>{{end}}
         {{if .Device.DNSLogExcluded}}<span class="badge badge-muted">Tak dicatat</span>{{end}}
     </div>
     {{if .Current}}
@@ -84,12 +84,22 @@
 
         <div class="card text-sm">
             <h2 class="mb-1 font-display font-semibold">Blokir Wi-Fi (MAC)</h2>
-            <p class="mb-3 text-xs text-muted">{{if .Writes}}Perintah dikirim ke modem oleh agent.{{else}}Mode dry-run: perintah hanya dicatat, modem tidak diubah.{{end}}</p>
-            {{if .Device.Blocked}}
+            <p class="mb-3 text-xs text-muted">{{if .Writes}}Perintah dikirim ke modem oleh agent (±15 detik).{{else}}Mode dry-run: perintah hanya dicatat, modem tidak diubah.{{end}}</p>
+            {{if .Device.BlockedUntil}}
+                <p class="mb-3 rounded-lg bg-warn-soft p-3 text-warn">Diblokir sementara, dibuka otomatis pukul <strong>{{local "15:04" .Device.BlockedUntil}}</strong>.</p>
+                <form method="POST" action="/perangkat/{{.Device.ID}}/blokir">{{csrfField}}{{methodField "DELETE"}}<button class="btn w-full">{{icon "unlock" "h-4 w-4"}} Buka sekarang</button></form>
+            {{else if .Device.Blocked}}
                 <form method="POST" action="/perangkat/{{.Device.ID}}/blokir">{{csrfField}}{{methodField "DELETE"}}<button class="btn w-full">{{icon "unlock" "h-4 w-4"}} Buka blokir</button></form>
             {{else}}
-                <form method="POST" action="/perangkat/{{.Device.ID}}/blokir" onsubmit="return confirm('Blokir perangkat ini dari semua SSID?')">{{csrfField}}<button class="btn btn-danger w-full">{{icon "lock" "h-4 w-4"}} Blokir</button></form>
+                <p class="mb-2 text-xs font-medium">Matikan sementara</p>
+                <div class="grid grid-cols-3 gap-2">
+                    {{range .Durations}}
+                    <form method="POST" action="/perangkat/{{$.Device.ID}}/blokir">{{csrfField}}<input type="hidden" name="minutes" value="{{.Minutes}}"><button class="btn w-full px-2">{{.Label}}</button></form>
+                    {{end}}
+                </div>
+                <form method="POST" action="/perangkat/{{.Device.ID}}/blokir" class="mt-2" onsubmit="return confirm('Blokir perangkat ini dari semua SSID sampai dibuka lagi?')">{{csrfField}}<input type="hidden" name="minutes" value="0"><button class="btn btn-danger w-full">{{icon "lock" "h-4 w-4"}} Blokir</button></form>
             {{end}}
+            <p class="mt-3 text-xs text-muted">Perangkat yang tersambung lewat extender/repeater tidak bisa diblokir modem, karena modem hanya melihat extender-nya.</p>
             {{if .Actions}}
                 <ul class="mt-3 space-y-1 text-xs text-muted">
                 {{range .Actions}}<li>{{local "02 Jan 15:04" .CreatedAt}} · {{.KindLabel}} · {{.StatusLabel}}</li>{{end}}
