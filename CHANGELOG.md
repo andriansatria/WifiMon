@@ -4,6 +4,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/). Waktu = WIB. B
 
 ## [Unreleased]
 
+### Keamanan
+- Login dibatasi: maks. 5 gagal/menit per akun+perangkat dan 30 gagal/jam per akun; setelah itu ditolak sementara ("Terlalu banyak percobaan login"). Setiap login gagal dicatat di Log aktivitas (kategori `login`). Temuan audit: halaman login terjangkau dari semua SSID rumah.
+
 ### Ditambahkan
 - `deploy.ps1` menjalankan `govulncheck ./...` sebelum build dan berhenti bila ada library Go rentan (`-SkipVulnCheck` untuk melewati).
 - Dokumentasi: README, `docs/` (arsitektur, driver modem, operasional, keputusan, pengujian), changelog.

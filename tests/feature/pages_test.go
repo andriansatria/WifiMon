@@ -121,3 +121,19 @@ func TestGuestsCanReadTheGuideWithoutPrivateData(t *testing.T) {
 	client.Get("/panduan").AssertOK().AssertSee("Panduan singkat").AssertSee("Jadwal mingguan").AssertDontSee(alias).AssertDontSee(device.MAC)
 	client.Get("/login").AssertSee("/panduan")
 }
+
+func TestRepeatedFailedLoginsAreThrottledAndLogged(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	for range 5 {
+		client.From("/login").Post("/login", url.Values{"email": {user.Email}, "password": {"salah"}}).AssertRedirectBackWithErrors("email")
+	}
+	client.AssertDatabaseHas("activity_logs", db.Values{"category": "login", "level": "warn"})
+
+	// Even the right password is refused while the limit lasts.
+	client.From("/login").Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirectBackWithErrors("email")
+
+	client.Travel(2 * time.Minute)
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/")
+}
