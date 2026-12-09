@@ -29,6 +29,7 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\deploy.ps1 -WinSW C:\pat
 
 Yang dilakukan skrip:
 
+0. `govulncheck ./...`: cek library Go terhadap database celah resmi Go (butuh internet). Bila ada library rentan yang terpakai, deploy **berhenti** sebelum apa pun diubah. Perbaiki dengan `go get <modul>@<versi perbaikan>`, tes, lalu deploy ulang. Lewati (mis. sedang offline) dengan `-SkipVulnCheck`. Pasang sekali: `go install golang.org/x/vuln/cmd/govulncheck@latest`.
 1. `npm run build` (aset) dan `go build -trimpath -o <rilis>\wifimon.next.exe`.
 2. Stop kedua layanan → ganti `wifimon.exe` dengan `wifimon.next.exe` → mirror `public/`.
 3. `wifimon.exe migrate --force`.

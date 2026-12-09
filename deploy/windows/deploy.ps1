@@ -8,10 +8,16 @@ Windows services (WinSW): wifimon-web and wifimon-agent.
 Run from an elevated PowerShell. The release folder must already contain a production
 .env (APP_ENV=production, APP_DEBUG=false, DATABASE_URL, APP_KEY, ROUTER_CREDENTIALS_FILE...).
 The script never touches the modem and never changes WIFIMON_ROUTER_WRITE.
+
+Before building, govulncheck checks the Go dependencies against the Go vulnerability
+database and stops the deploy if a reachable vulnerability is found. It needs internet
+access; -SkipVulnCheck skips it (e.g. offline), which is printed as a warning.
+Install once: go install golang.org/x/vuln/cmd/govulncheck@latest
 #>
 param(
     [string]$Target = "$env:USERPROFILE\wifimon-app",
-    [string]$WinSW = ""
+    [string]$WinSW = "",
+    [switch]$SkipVulnCheck
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -21,6 +27,18 @@ if (-not (Test-Path "$Target\.env")) { throw "Missing $Target\.env - create the 
 
 Push-Location $repo
 try {
+    if ($SkipVulnCheck) {
+        Write-Warning 'govulncheck skipped (-SkipVulnCheck)'
+    } else {
+        $govulncheck = (Get-Command govulncheck -ErrorAction SilentlyContinue).Source
+        if (-not $govulncheck) { $govulncheck = "$env:USERPROFILE\go\bin\govulncheck.exe" }
+        if (-not (Test-Path $govulncheck)) {
+            throw 'govulncheck not found. Install: go install golang.org/x/vuln/cmd/govulncheck@latest (or pass -SkipVulnCheck)'
+        }
+        & $govulncheck ./...
+        if ($LASTEXITCODE) { throw 'govulncheck found vulnerable dependencies (or could not run); deploy stopped. Update the module (go get <module>@<fixed version>) and deploy again.' }
+    }
+
     $node = 'C:\Program Files\nodejs'
     if (Test-Path $node) { $env:Path = "$node;$env:Path" }
     npm run build

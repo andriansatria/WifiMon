@@ -4,6 +4,7 @@
 go test ./...                              # semua tes
 go test ./tests/feature -run Devices -v    # filter per nama
 go vet ./...
+govulncheck ./...                          # library Go yang rentan
 npm run types:check                        # frontend
 ```
 
@@ -34,4 +35,5 @@ Data contoh memakai MAC locally-administered (`02:00:00:…`) dan IP dokumentasi
 ## Sebelum commit
 
 - `gofmt -l .` kosong, `go vet ./...`, `go test ./...` lulus.
+- `govulncheck ./...` bersih (juga dijalankan otomatis oleh `deploy.ps1`), `npm audit` 0 kerentanan.
 - Repo publik: `gitleaks git .` + grep manual untuk MAC/IP asli, nama SSID, dump halaman modem.
