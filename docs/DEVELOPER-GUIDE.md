@@ -291,6 +291,7 @@ func (*Agent) WithTicks() bool     { return true }
 var Ticks = []laravel.Tick{
 	{Name: "wifimon-router-cycle", Every: 15 * time.Second, Immediately: true, When: onAgent, Run: actions.RouterCycle},
 	{Name: "wifimon-reconcile", Every: time.Minute, When: onAgent, Run: actions.Reconcile},
+	{Name: "wifimon-block-expiry", Every: 30 * time.Second, When: onAgent, Run: actions.ExpireBlocks},
 	{Name: "wifimon-dns-flush", Every: 5 * time.Second, RunOnShutdown: true, When: onAgent, Run: actions.FlushDNS},
 	{Name: "wifimon-rollup", Every: 5 * time.Minute, Immediately: true, When: onAgent, Run: rollup},
 	{Name: "wifimon-prune", Every: time.Hour, When: onAgent, Run: prune},
@@ -304,6 +305,7 @@ pernah tumpang tindih dengan dirinya sendiri.
 |---|---|
 | router-cycle (15 dtk) | Bila ada aksi pending atau sudah waktunya (lalu lintas ±45 dtk, perangkat ±90 dtk): satu sesi modem untuk baca traffic, perangkat, SSID, blokir, lalu eksekusi aksi pending |
 | reconcile (1 mnt) | Hitung ulang keputusan jadwal, antrekan aksi bila berbeda dengan modem |
+| block-expiry (30 dtk) | Cari perangkat dengan `blocked_until` yang sudah lewat, antrekan `unblock` (source `timer`) lewat `actions.UnblockDevice` |
 | dns-flush (5 dtk) | Tulis buffer query DNS ke database |
 | rollup (5 mnt) | Ringkas `traffic_samples` → `traffic_hourly`, `dns_queries` → `dns_daily` |
 | prune (1 jam) | Hapus data mentah lama (traffic 14 hari, DNS sesuai `DNS_RETENTION_DAYS`) |
@@ -609,7 +611,10 @@ Contoh nyata: halaman publik `/panduan` (`handlers/guide`).
 
 > Operasi di luar CRUD (mis. "blokir perangkat") dibuat sebagai **sub-resource** baru dengan paket sendiri,
 > bukan fungsi baru di `devices`. Contohnya `POST/DELETE /perangkat/{device}/blokir` →
-> `handlers/deviceblocks.Store/Destroy`.
+> `handlers/deviceblocks.Store/Destroy`. Handler itu hanya memvalidasi (`minutes` ∈ 0/5/30/60) lalu
+> memanggil `actions.BlockDevice` / `actions.UnblockDevice` (`actions/blocks.go`), yang mengisi atau
+> mengosongkan `devices.blocked_until`, mengantrekan aksi, dan menulis Log aktivitas. Tick
+> `block-expiry` memakai fungsi yang sama, jadi web dan agent tidak punya dua versi logika.
 
 ### 5.2 Setelan `.env` baru
 

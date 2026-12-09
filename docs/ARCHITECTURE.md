@@ -50,6 +50,7 @@ Didefinisikan di `commands/agent.go`. Tick tidak pernah tumpang-tindih dengan di
 |---|---|---|
 | `wifimon-router-cycle` | 15 dtk (langsung saat start) | Di dalam satu sesi modem: sampel counter tiap `WIFIMON_TRAFFIC_INTERVAL` (45 dtk), daftar perangkat + stasiun WiFi + status SSID tiap `WIFIMON_DEVICE_INTERVAL` (90 dtk), lalu jalankan `control_actions` berstatus pending |
 | `wifimon-reconcile` | 60 dtk | Hitung keputusan jadwal SSID anak; bila status modem (dari poll terakhir) beda, buat `control_actions` |
+| `wifimon-block-expiry` | 30 dtk | Perangkat dengan `blocked_until` ≤ sekarang → antrekan `unblock` (source `timer`), kosongkan `blocked_until`, catat log |
 | `wifimon-dns-flush` | 5 dtk (juga saat shutdown) | Kosongkan buffer DNS ke `dns_queries` |
 | `wifimon-rollup` | 5 mnt | `traffic_hourly` (2 jam terakhir), `dns_daily` (1 jam terakhir) |
 | `wifimon-prune` | 1 jam | Hapus sampel traffic > 14 hari, query DNS > `DNS_RETENTION_DAYS`, rollup DNS > 1 tahun |
@@ -87,6 +88,22 @@ UI (tombol blokir / jadwal / override)
 
 Blokir menambah entri filter MAC (mode blacklist) di tiap slot `WIFIMON_BLOCK_SSID_SLOTS` lalu menyalakan filter. Driver menolak bila filter modem dalam mode whitelist. Buka blokir menghapus entri; bila daftar kosong filter dimatikan.
 
+### Blokir sementara (5 / 30 / 60 menit)
+
+```
+UI "Matikan sementara" → actions.BlockDevice(minutes)
+  → devices.blocked_until = sekarang + menit ; control_actions block (pending) ; activity_logs
+agent block-expiry (30 dtk) → blocked_until ≤ sekarang?
+  → actions.UnblockDevice(source "timer") → blocked_until = NULL ; control_actions unblock ; activity_logs
+```
+
+- Batas waktu disimpan di database, jadi tetap berlaku setelah restart agent/laptop; bila agent mati saat batas lewat, buka blokir terjadi pada tick pertama setelah hidup lagi.
+- Timer hanya membuka blokir yang **ia pasang sendiri**: blokir permanen ("Blokir") menyetel `blocked_until = NULL`, dan blokir sementara ditolak bila perangkat sudah diblokir permanen. Perangkat yang diblokir langsung di web modem juga tidak punya `blocked_until`, jadi tidak pernah dibuka otomatis.
+- "Buka sekarang" = buka blokir manual (mengosongkan `blocked_until`), sehingga timer tidak mengantrekan unblock kedua.
+- Ketepatan: ±30 dtk (tick) + ≤15 dtk (router-cycle) → umumnya < 1 menit dari jam yang ditampilkan.
+- Perangkat di belakang extender/repeater tidak bisa diblokir: modem hanya melihat MAC extender. Halaman perangkat menampilkan peringatan ini.
+- Perubahan nama perangkat (alias) dicatat di Log aktivitas (kategori `perangkat`).
+
 ## 7. DNS logger
 
 ```
@@ -111,7 +128,7 @@ Semua timestamp disimpan dalam UTC (kolom `timestamp` tanpa zona); tampilan diko
 |---|---|---|
 | `users` | email, password (hash), remember_token | Login web |
 | `device_groups` | name (unik) | Grup bebas (mis. "Anak") |
-| `devices` | mac (unik), alias, host_name, ip, port (SSID1/SSID2/SSID5/LANx), ip_type, device_group_id, online, random_mac, rssi, blocked, **dns_log_excluded**, first_seen_at, last_seen_at | Satu baris per MAC; MAC acak (bit locally-administered) ditandai |
+| `devices` | mac (unik), alias, host_name, ip, port (SSID1/SSID2/SSID5/LANx), ip_type, device_group_id, online, random_mac, rssi, blocked, **blocked_until** (batas blokir sementara, NULL = tidak ada timer), **dns_log_excluded**, first_seen_at, last_seen_at | Satu baris per MAC; MAC acak (bit locally-administered) ditandai |
 | `schedules` | ssid_slot, day_of_week (0=Min), starts_at, ends_at ("HH:MM"), enabled | Jendela nyala |
 | `holiday_settings` | day_of_week **atau** date, label | Libur mingguan / tanggal |
 | `overrides` | ssid_slot, enabled, starts_at, ends_at, note, user_id, cancelled_at | Override manual sementara |
@@ -124,7 +141,7 @@ Semua timestamp disimpan dalam UTC (kolom `timestamp` tanpa zona); tampilan diko
 | `dns_daily` | day, client_ip, mac, port, domain, queries, first_at, last_at | Rollup harian, 1 tahun |
 | `sessions`, `cache`, `jobs` … | | Bawaan framework |
 
-Migrasi (maju saja): `0001_*` (bawaan), `2026_12_08_000000_create_wifimon_tables`, `2026_12_09_000000_add_dns_log_excluded_to_devices`.
+Migrasi (maju saja): `0001_*` (bawaan), `2026_12_08_000000_create_wifimon_tables`, `2026_12_09_000000_add_dns_log_excluded_to_devices`, `2026_12_09_010000_add_blocked_until_to_devices`.
 
 ### Penghitungan bandwidth
 
@@ -139,7 +156,7 @@ Selisih counter antar sampel. Counter per SSID 32-bit: bila turun dianggap **wra
 | GET | `/` | dashboard |
 | GET | `/perangkat`, `/perangkat/{device}` | devices.Index/Show |
 | PUT | `/perangkat/{device}` | devices.Update (alias, grup) |
-| POST/DELETE | `/perangkat/{device}/blokir` | deviceblocks |
+| POST/DELETE | `/perangkat/{device}/blokir` | deviceblocks (POST `minutes` = 0 permanen, 5/30/60 sementara) |
 | POST/DELETE | `/perangkat/{device}/abaikan-situs` | devicednslog (jangan catat / catat lagi) |
 | DELETE | `/perangkat/{device}/riwayat-situs` | devicehistory (hapus riwayat) |
 | GET/POST, DELETE | `/jadwal`, `/jadwal/{schedule}` | schedules |
@@ -148,4 +165,4 @@ Selisih counter antar sampel. Counter per SSID 32-bit: bila turun dianggap **wra
 | GET | `/bandwidth`, `/situs`, `/log` | bandwidth, sites, activity |
 | GET/PUT | `/akun/password` | passwords |
 
-Semua kecuali login memerlukan sesi. Form memakai CSRF token.
+Semua kecuali login memerlukan sesi. Form memakai CSRF token. Login gagal dibatasi 5/menit per akun+IP dan 30/jam per akun (`go.laravel.com/rate`, cache database) dan setiap kegagalan dicatat di Log aktivitas (kategori `login`).

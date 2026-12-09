@@ -12,11 +12,12 @@ Tes memakai database tes framework (`tests.New(t)`) dan **`ROUTER_DRIVER=fake`**
 
 Data contoh memakai MAC locally-administered (`02:00:00:…`) dan IP dokumentasi (`192.0.2.x`) — jangan pakai data rumah asli di tes.
 
-## Cakupan (27 tes lulus per 9 Des 2026)
+## Cakupan (32 tes lulus per 9 Des 2026)
 
 | Berkas | Yang diuji |
 |---|---|
 | `tests/feature/pages_test.go` | Tamu diarahkan ke login; login (email atau nama pengguna); login gagal berulang dibatasi & dicatat; semua halaman render; alias & grup perangkat; blokir hanya membuat antrean (tidak langsung ke modem); pengecualian riwayat situs (query perangkat dikecualikan tidak disimpan, perangkat lain tetap; hapus riwayat; catat lagi) |
+| `tests/feature/blocks_test.go` | Blokir sementara dibuka otomatis setelah waktunya (dengan `client.Travel`); timer tidak pernah membuka blokir permanen; blokir sementara ditolak di atas blokir permanen; "Buka sekarang" mengakhiri blokir sementara lebih awal; durasi selain 0/5/30/60 ditolak; ganti nama perangkat tercatat di log |
 | `tests/feature/agent_test.go` | Siklus router menyimpan perangkat & laju traffic; scheduler mengantrikan SSID mati dan **dry-run tidak pernah menulis ke modem**; override menang atas jadwal; prioritas keputusan jadwal; DNS ditandai perangkat & di-rollup |
 | `tests/feature/password_test.go` | Ganti password; password lama salah ditolak; tamu tidak bisa membuka halaman |
 | `tests/feature/api_test.go` | Endpoint versi API |

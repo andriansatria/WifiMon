@@ -13,10 +13,10 @@ UI server-rendered (html/template + htmx + Tailwind + Chart.js), bisa dibuka dar
 | Perangkat | Daftar perangkat dari modem (online/offline, SSID/port, IP, RSSI, MAC acak), nama penanda, grup, penanda "Perangkat ini" |
 | Bandwidth | Laju WAN & per SSID (sampel tiap ~45 dtk), grafik 1j/6j/24j/7h, rollup per jam |
 | Jadwal SSID anak | Jendela nyala per hari kerja, libur mingguan & tanggal libur (nyala seharian), override manual sementara |
-| Blokir | Blokir/buka blokir MAC per perangkat (filter MAC WiFi modem) |
+| Blokir | Matikan sementara 5 menit / 30 menit / 1 jam (dibuka otomatis, tahan restart) atau blokir permanen per MAC (filter MAC WiFi modem); tombol "Buka sekarang" |
 | Riwayat situs | DNS forwarder yang mencatat domain per perangkat/SSID; per perangkat bisa "jangan catat" dan hapus riwayat |
-| Log aktivitas | Setiap keputusan jadwal, perintah ke modem (dry-run/sukses/gagal), peringatan agent |
-| Akun | Login, ganti password (`/akun/password`), user dibuat lewat CLI |
+| Log aktivitas | Setiap keputusan jadwal, perintah ke modem (dry-run/sukses/gagal), blokir/buka blokir (manual & otomatis), ganti nama perangkat, login gagal, peringatan agent |
+| Akun | Login (dibatasi setelah gagal berulang), ganti password (`/akun/password`), user dibuat lewat CLI |
 
 Semua penulisan ke modem melewati satu pintu (`router.Guard`) dan **dry-run** kecuali `WIFIMON_ROUTER_WRITE=true`.
 
@@ -61,7 +61,7 @@ Produksi (layanan Windows): lihat [docs/OPERATIONS.md](docs/OPERATIONS.md).
 | Perintah | Fungsi |
 |---|---|
 | `serve --host H --port P` | Server web |
-| `wifimon:agent` | Proses latar: poll modem, jadwal, antrean kontrol, DNS logger, rollup/prune. **Hanya satu yang boleh jalan.** |
+| `wifimon:agent` | Proses latar: poll modem, jadwal, antrean kontrol, buka blokir sementara, DNS logger, rollup/prune. **Hanya satu yang boleh jalan.** |
 | `user:create --email --name` | Buat user (password acak dicetak) |
 | `router:probe` | Uji baca modem (tanpa MAC/IP di output) |
 | `migrate [--force]` | Migrasi database (wajib `--force` di production) |

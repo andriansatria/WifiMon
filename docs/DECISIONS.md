@@ -54,3 +54,16 @@ Format: konteks → keputusan → konsekuensi. Tanggal = WIB.
 - **Konteks:** pemilik ingin perangkatnya sendiri tidak tercatat.
 - **Keputusan:** kolom `devices.dns_log_excluded`; query dari IP perangkat tsb tetap diteruskan tetapi tidak disimpan. Riwayat lama **tidak** dihapus otomatis; ada tombol hapus dengan konfirmasi. Halaman menampilkan penanda "Perangkat ini" berdasarkan IP peminta.
 - **Konsekuensi:** pengecualian per MAC → perangkat dengan MAC acak baru harus diatur ulang. Alternatif yang lebih andal untuk satu HP: Private DNS (mis. `dns.google`) di HP tsb — tidak melewati logger sama sekali.
+
+## ADR-010 Batasi percobaan login (9 Des 2026)
+
+- **Konteks:** audit keamanan: halaman login terjangkau dari semua SSID rumah dan lewat Tailscale; tanpa batas, password bisa ditebak terus.
+- **Keputusan:** `go.laravel.com/rate` dengan dua kunci: 5 gagal/menit per akun+IP dan 30 gagal/jam per akun; login berhasil menghapus hitungan. Setiap gagal dicatat di Log aktivitas.
+- **Konsekuensi:** penebak dari satu perangkat melambat drastis; pemilik yang salah ketik berulang menunggu ≤ 1 menit. Kunci per akun bisa dipakai orang lain untuk mengunci pemilik selama ≤ 1 jam — diterima untuk jaringan rumah.
+
+## ADR-011 Blokir sementara dengan batas waktu di database (9 Des 2026)
+
+- **Konteks:** pemilik ingin "matikan sementara" perangkat 5/30/60 menit dari halaman Perangkat dan internet kembali sendiri. Modem tidak punya blokir berjadwal per MAC.
+- **Keputusan:** kolom `devices.blocked_until`; blokir dan buka blokir tetap lewat `control_actions` → `router.Guard`; tick agent `block-expiry` (30 dtk) mengantrekan unblock saat batas lewat. Timer **hanya** membuka blokir yang ia pasang: blokir permanen dan blokir langsung di modem punya `blocked_until = NULL`, blokir sementara ditolak di atas blokir permanen, dan buka blokir manual mengosongkan batas. Semua langkah (blokir, buka manual, buka otomatis) dicatat di Log aktivitas.
+- **Alternatif ditolak:** job tertunda di antrean (hilang/ganda saat restart dan tidak terlihat di UI); jadwal modem (tidak ada per MAC); menyimpan batas di memori agent (hilang saat restart).
+- **Konsekuensi:** tahan restart; ketepatan ±45 dtk; tetap tidak efektif untuk MAC acak dan perangkat di belakang extender (lihat ADR-005) — UI memperingatkan soal extender.

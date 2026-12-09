@@ -8,6 +8,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/). Waktu = WIB. B
 - Login dibatasi: maks. 5 gagal/menit per akun+perangkat dan 30 gagal/jam per akun; setelah itu ditolak sementara ("Terlalu banyak percobaan login"). Setiap login gagal dicatat di Log aktivitas (kategori `login`). Temuan audit: halaman login terjangkau dari semua SSID rumah.
 
 ### Ditambahkan
+- `4b899c6` — **Matikan sementara** per perangkat di halaman Perangkat: 5 menit, 30 menit, 1 jam, atau Blokir (permanen). Batas disimpan di `devices.blocked_until` (migrasi `2026_12_09_010000_add_blocked_until_to_devices`) dan dibuka otomatis oleh tick agent `wifimon-block-expiry` (30 dtk), tahan restart. Lencana "Diblokir s/d HH:MM", tombol "Buka sekarang", peringatan perangkat di belakang extender. Timer tidak pernah membuka blokir permanen atau blokir dari web modem (ADR-011). Blokir, buka manual, dan buka otomatis dicatat di Log aktivitas.
+- `4b899c6` — Ganti nama perangkat dicatat di Log aktivitas (kategori `perangkat`, nama lama → baru).
 - `deploy.ps1` menjalankan `govulncheck ./...` sebelum build dan berhenti bila ada library Go rentan (`-SkipVulnCheck` untuk melewati).
 - Dokumentasi: README, `docs/` (arsitektur, driver modem, operasional, keputusan, pengujian), changelog.
 - `docs/DEVELOPER-GUIDE.md`: panduan programmer (anatomi vs Laravel PHP, alur override Jadwal, agent/driver/DNS, data, resep, konvensi, glosarium) dan komentar godoc paket/fungsi utama (tanpa perubahan perilaku).

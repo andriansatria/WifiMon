@@ -105,6 +105,9 @@ Di aplikasi: kartu modem di dashboard ("Baca terakhir berhasil") < 2 menit lalu;
 | Riwayat situs kosong untuk perangkat | Perangkat belum memperbarui DHCP; memakai DNS cadangan; DNS manual; **Private DNS/DoH** aktif; perangkat diset "jangan catat" | Sambung ulang WiFi; matikan Private DNS di HP; cek sakelar di halaman perangkat. Query muncul setelah flush ±5 dtk |
 | Query DNS gagal semua | Agent mati / port 53 dipakai proses lain | Cek layanan & log agent; klien otomatis memakai DNS cadangan (modem) |
 | Backup `LastTaskResult` ≠ 0 | Path env/backup salah untuk SYSTEM | Pakai argumen eksplisit (§4) |
+| Perangkat "Diblokir s/d HH:MM" tidak terbuka tepat waktu | Agent mati/restart, atau modem sibuk (s1321) saat batas lewat | Cek `Get-Service wifimon-agent`; buka blokir otomatis jalan pada tick pertama setelah agent hidup (±30 dtk) + siklus router. Darurat: tombol "Buka sekarang" |
+| Blokir tidak berpengaruh | Perangkat di belakang extender (modem hanya melihat MAC extender) atau HP berganti MAC acak | Blokir lewat aplikasi extender, atau matikan MAC acak di HP untuk WiFi rumah |
+| Banyak "Login gagal" di Log | Salah ketik berulang atau ada yang menebak password | Setelah 5 gagal/menit login ditolak sementara (30/jam per akun); ganti password bila asal tidak dikenal |
 | Laptop mati | Internet tetap jalan (DNS cadangan), tidak ada log/jadwal | Jadwal berlanjut saat agent hidup lagi (rekonsiliasi ≤ 1 menit) |
 | Listrik padam | Modem (tanpa baterai) ikut mati → internet & WiFi hilang; laptop jalan dengan baterai tetapi tidak bisa mengirim apa pun ke luar | UPS kecil 12 V untuk modem bila ingin tetap online; laptop hibernasi di baterai kritis (2%) |
 
