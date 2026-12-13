@@ -108,8 +108,11 @@ agent block-expiry (30 dtk) → blocked_until ≤ sekarang?
 
 ```
 klien → <IP laptop>:53 (agent, miekg/dns, UDP+TCP)
-      → diteruskan ke DNS_UPSTREAM (modem) → jawaban dikembalikan apa adanya
       → Query{waktu, IP klien, domain, tipe} ke buffer (abaikan .arpa/.local/.lan/.home & nama tanpa titik)
+        — dicatat SEBELUM cache, jadi jawaban dari cache tetap masuk riwayat situs
+      → cache memori: ada & belum kedaluwarsa → jawab langsung (TTL dihitung mundur)
+      → tidak ada → DNS_UPSTREAM berurutan (DNS ISP, lalu modem); gagal/timeout 2 dtk,
+        SERVFAIL atau REFUSED → coba upstream berikutnya → jawaban disimpan ke cache
 flush 5 dtk → cocokkan IP klien ke perangkat (devices.ip, last_seen_at terbaru)
             → perangkat dns_log_excluded=true: dilewati (tidak disimpan)
             → dns_queries (mac & port/SSID ikut dicatat)
@@ -118,6 +121,7 @@ rollup 5 mnt → dns_daily (per hari, IP, MAC, domain: jumlah, first_at, last_at
 
 - Klien memakai DNS ini karena DHCP modem membagikan `<IP laptop>` sebagai DNS utama dan modem sebagai cadangan.
 - Bila buffer penuh, query dibuang (tetap diteruskan) dan peringatan dicatat.
+- Cache (`support/dnslog/cache.go`, ADR-012): TTL mengikuti record terkecil, dibatasi `DNS_CACHE_MIN_TTL`..`DNS_CACHE_MAX_TTL`; NXDOMAIN/jawaban kosong disimpan maks. `DNS_CACHE_NEG_TTL` (atau SOA minimum bila lebih kecil); SERVFAIL, REFUSED dan jawaban terpotong tidak disimpan. Maks. `DNS_CACHE_SIZE` jawaban; bila penuh, yang kedaluwarsa dibuang lalu yang paling dekat kedaluwarsa. Cache hilang saat agent restart.
 - Perangkat dengan DNS manual/Private DNS (DoH/DoT), atau yang memakai DNS cadangan, tidak tercatat.
 
 ## 8. Model data

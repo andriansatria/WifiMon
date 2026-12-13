@@ -12,7 +12,7 @@ Tes memakai database tes framework (`tests.New(t)`) dan **`ROUTER_DRIVER=fake`**
 
 Data contoh memakai MAC locally-administered (`02:00:00:…`) dan IP dokumentasi (`192.0.2.x`) — jangan pakai data rumah asli di tes.
 
-## Cakupan (32 tes lulus per 9 Des 2026)
+## Cakupan (40 tes lulus per 13 Des 2026)
 
 | Berkas | Yang diuji |
 |---|---|
@@ -23,6 +23,7 @@ Data contoh memakai MAC locally-administered (`02:00:00:…`) dan IP dokumentasi
 | `tests/feature/api_test.go` | Endpoint versi API |
 | `support/router/router_test.go` | Parser halaman modem (perangkat, stasiun, SSID, traffic, daftar blokir), Guard memblokir tulis saat dry-run, Queue mundur saat modem sibuk |
 | `support/dnslog/dnslog_test.go` | Forwarder meneruskan & mencatat query; filter nama lokal/tanpa titik |
+| `support/dnslog/cache_test.go` | Cache: TTL dihitung mundur & kedaluwarsa, batas TTL min/maks, NXDOMAIN ikut SOA minimum, SERVFAIL tidak disimpan, batas ukuran (buang yang paling dekat kedaluwarsa), ukuran 0 = mati; server menjawab query berulang dari cache (upstream ditanya sekali) **dan tetap mencatat keduanya di riwayat situs**; fallback ke upstream berikutnya saat timeout/SERVFAIL; parsing `DNS_UPSTREAM` |
 
 ## Uji manual di modem asli (8 Des 2026, sebelum fitur dinyalakan)
 

@@ -14,7 +14,7 @@ func TestServerForwardsAndRecords(t *testing.T) {
 
 	listen := freeAddr(t)
 	buf := NewBuffer(10)
-	srv := &Server{Listen: listen, Upstream: upstream, Buffer: buf}
+	srv := &Server{Listen: listen, Upstreams: []string{upstream}, Buffer: buf}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() { _ = srv.Run(ctx) }()

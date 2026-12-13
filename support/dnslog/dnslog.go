@@ -61,12 +61,30 @@ func (b *Buffer) Drain() ([]Query, int) {
 	}
 }
 
-// Server forwards every query to Upstream and records the asked name.
+// Server answers from Cache when it can, otherwise asks Upstreams in order until one
+// answers. Every query is recorded, cached or not, so site history stays complete.
 type Server struct {
-	Listen   string
-	Upstream string
-	Buffer   *Buffer
-	Now      func() time.Time
+	Listen    string
+	Upstreams []string
+	Cache     *Cache
+	Buffer    *Buffer
+	Now       func() time.Time
+}
+
+// ParseUpstreams splits a comma-separated list and adds port 53 where none is given.
+func ParseUpstreams(list string) []string {
+	var out []string
+	for _, part := range strings.Split(list, ",") {
+		addr := strings.TrimSpace(part)
+		if addr == "" {
+			continue
+		}
+		if _, _, err := net.SplitHostPort(addr); err != nil {
+			addr = net.JoinHostPort(addr, "53")
+		}
+		out = append(out, addr)
+	}
+	return out
 }
 
 // Run serves UDP and TCP until ctx ends.
@@ -110,6 +128,11 @@ func (s *Server) handle(w dns.ResponseWriter, req *dns.Msg) {
 		}
 	}
 
+	if cached := s.Cache.Get(req); cached != nil {
+		_ = w.WriteMsg(cached)
+		return
+	}
+
 	resp, err := s.forward(req, w.RemoteAddr().Network())
 	if err != nil {
 		slog.Debug("dns forward failed", "error", err)
@@ -118,19 +141,39 @@ func (s *Server) handle(w dns.ResponseWriter, req *dns.Msg) {
 		_ = w.WriteMsg(fail)
 		return
 	}
+	s.Cache.Put(req, resp)
 	_ = w.WriteMsg(resp)
 }
 
+// forward tries each upstream in turn; a SERVFAIL or REFUSED counts as a failure so the
+// next upstream (the modem, last in the list) still gets a chance.
 func (s *Server) forward(req *dns.Msg, network string) (*dns.Msg, error) {
-	c := &dns.Client{Net: "udp", Timeout: 4 * time.Second}
+	err := errors.New("dnslog: no upstream configured")
+	for _, upstream := range s.Upstreams {
+		var resp *dns.Msg
+		resp, err = exchange(req, upstream, network)
+		if err != nil {
+			continue
+		}
+		if resp.Rcode == dns.RcodeServerFailure || resp.Rcode == dns.RcodeRefused {
+			err = errors.New("dnslog: upstream " + upstream + " answered " + dns.RcodeToString[resp.Rcode])
+			continue
+		}
+		return resp, nil
+	}
+	return nil, err
+}
+
+func exchange(req *dns.Msg, upstream, network string) (*dns.Msg, error) {
+	c := &dns.Client{Net: "udp", Timeout: 2 * time.Second}
 	if network == "tcp" {
 		c.Net = "tcp"
 	}
 
-	resp, _, err := c.Exchange(req, s.Upstream)
+	resp, _, err := c.Exchange(req, upstream)
 	if err == nil && resp.Truncated && c.Net == "udp" {
 		c.Net = "tcp"
-		resp, _, err = c.Exchange(req, s.Upstream)
+		resp, _, err = c.Exchange(req, upstream)
 	}
 	if err != nil {
 		return nil, err

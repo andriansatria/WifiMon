@@ -35,8 +35,14 @@ type WifiMon struct {
 
 	DNSEnabled       bool
 	DNSListen        string
-	DNSUpstream      string
+	DNSUpstreams     []string
 	DNSRetentionDays int
+
+	// DNS answer cache (DNS_CACHE_*); DNSCacheSize 0 turns it off.
+	DNSCacheSize   int
+	DNSCacheMinTTL time.Duration
+	DNSCacheMaxTTL time.Duration
+	DNSCacheNegTTL time.Duration
 
 	// TrustedHosts are extra hosts the web server answers for besides APP_URL (APP_TRUSTED_HOSTS).
 	TrustedHosts []string
@@ -60,8 +66,12 @@ func New(env *config.Env, app *laravel.App) Services {
 		BlockSlots:       slots(env.String("WIFIMON_BLOCK_SSID_SLOTS", "1,2,5")),
 		DNSEnabled:       env.Bool("DNS_ENABLED", true),
 		DNSListen:        env.String("DNS_LISTEN", "127.0.0.1:15353"),
-		DNSUpstream:      env.String("DNS_UPSTREAM", "192.168.100.1:53"),
+		DNSUpstreams:     dnslog.ParseUpstreams(env.String("DNS_UPSTREAM", "192.168.100.1:53")),
 		DNSRetentionDays: env.Int("DNS_RETENTION_DAYS", 30),
+		DNSCacheSize:     env.Int("DNS_CACHE_SIZE", 5000),
+		DNSCacheMinTTL:   time.Duration(env.Int("DNS_CACHE_MIN_TTL", 10)) * time.Second,
+		DNSCacheMaxTTL:   time.Duration(env.Int("DNS_CACHE_MAX_TTL", 3600)) * time.Second,
+		DNSCacheNegTTL:   time.Duration(env.Int("DNS_CACHE_NEG_TTL", 30)) * time.Second,
 	}
 
 	models.SSIDNames = ssidNames(env.String("WIFIMON_SSID_NAMES", ""))

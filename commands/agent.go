@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	laravel "go.laravel.com"
@@ -38,12 +39,14 @@ func (*Agent) Run(ctx context.Context, c *console.Console) error {
 		return nil
 	}
 
-	c.Infof("DNS logger mendengarkan di %s, diteruskan ke %s", svc.WifiMon.DNSListen, svc.WifiMon.DNSUpstream)
+	cfg := svc.WifiMon
+	c.Infof("DNS logger mendengarkan di %s, diteruskan ke %s, cache %d jawaban", cfg.DNSListen, strings.Join(cfg.DNSUpstreams, " lalu "), cfg.DNSCacheSize)
 	server := &dnslog.Server{
-		Listen:   svc.WifiMon.DNSListen,
-		Upstream: svc.WifiMon.DNSUpstream,
-		Buffer:   svc.DNS,
-		Now:      func() time.Time { return date.Now(ctx) },
+		Listen:    cfg.DNSListen,
+		Upstreams: cfg.DNSUpstreams,
+		Cache:     dnslog.NewCache(cfg.DNSCacheSize, cfg.DNSCacheMinTTL, cfg.DNSCacheMaxTTL, cfg.DNSCacheNegTTL),
+		Buffer:    svc.DNS,
+		Now:       func() time.Time { return date.Now(ctx) },
 	}
 	if err := server.Run(ctx); err != nil {
 		actions.Log(ctx, "error", "dns", "DNS logger berhenti: %v", err)

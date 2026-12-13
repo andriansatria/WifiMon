@@ -4,6 +4,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/). Waktu = WIB. B
 
 ## [Unreleased]
 
+### Ditambahkan (13 Des 2026)
+- **Cache DNS** di forwarder WifiMon (`support/dnslog/cache.go`): jawaban disimpan di memori sesuai TTL record (dibatasi `DNS_CACHE_MIN_TTL`/`DNS_CACHE_MAX_TTL`), NXDOMAIN/jawaban kosong maks. `DNS_CACHE_NEG_TTL`, maks. `DNS_CACHE_SIZE` jawaban (0 = mati). Query dari cache tetap tercatat di riwayat situs (ADR-012).
+- `DNS_UPSTREAM` menerima daftar dipisah koma yang dicoba berurutan (timeout 2 dtk per upstream; SERVFAIL/REFUSED → upstream berikutnya). Produksi: DNS ISP dulu, modem terakhir sebagai cadangan.
+
 ### Keamanan
 - Login dibatasi: maks. 5 gagal/menit per akun+perangkat dan 30 gagal/jam per akun; setelah itu ditolak sementara ("Terlalu banyak percobaan login"). Setiap login gagal dicatat di Log aktivitas (kategori `login`). Temuan audit: halaman login terjangkau dari semua SSID rumah.
 

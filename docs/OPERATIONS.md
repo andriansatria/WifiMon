@@ -14,7 +14,7 @@ Placeholder: `<IP-laptop>` (mis. 192.168.100.x), `<user>` = profil Windows.
 | Database | PostgreSQL 18 lokal (`DATABASE_URL` di `.env` rilis) |
 | Kredensial modem | `ROUTER_CREDENTIALS_FILE` → file `KEY=value` di folder secrets dengan ACL terbatas (LocalSystem tidak melihat env user) |
 | Akses | `http://<IP-laptop>:8088` dari WiFi rumah (firewall: profil **Private**, subnet LAN). Dari luar rumah lewat **Tailscale**: `http://<nama-tailscale>:8088`; aturan firewall terpisah TCP 8088 hanya dari `100.64.0.0/10` dan `fd7a:115c:a1e0::/48`; nama/IP Tailscale didaftarkan di `APP_TRUSTED_HOSTS` (host lain dijawab 400). Port DNS 53 tidak dibuka ke Tailscale |
-| DNS | Agent dengar `0.0.0.0:53`, diteruskan ke modem |
+| DNS | Agent dengar `0.0.0.0:53`, cache memori, diteruskan ke DNS ISP (`DNS_UPSTREAM`, berurutan) dengan modem sebagai upstream terakhir |
 | Daya | Dicolok **dan** baterai: tidak tidur/hibernasi otomatis, tutup layar = tidak melakukan apa-apa (`powercfg /set{ac,dc}valueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0`, `... SUB_BUTTONS LIDACTION 0`, lalu `powercfg /setactive SCHEME_CURRENT`). Baterai kritis tetap Hibernate agar database tidak mati mendadak |
 
 ## 2. Deploy / update
@@ -104,6 +104,7 @@ Di aplikasi: kartu modem di dashboard ("Baca terakhir berhasil") < 2 menit lalu;
 | Agent "modem sibuk" terus | Ada yang login web admin modem / sesi menggantung | Logout dari browser; tunggu backoff 3 menit; sesi modem kedaluwarsa sendiri |
 | Riwayat situs kosong untuk perangkat | Perangkat belum memperbarui DHCP; memakai DNS cadangan; DNS manual; **Private DNS/DoH** aktif; perangkat diset "jangan catat" | Sambung ulang WiFi; matikan Private DNS di HP; cek sakelar di halaman perangkat. Query muncul setelah flush ±5 dtk |
 | Query DNS gagal semua | Agent mati / port 53 dipakai proses lain | Cek layanan & log agent; klien otomatis memakai DNS cadangan (modem) |
+| Situs baru pindah IP tapi masih dibuka ke alamat lama | Jawaban lama masih di cache (maks. `DNS_CACHE_MAX_TTL`) | Tunggu TTL habis atau `Restart-Service wifimon-agent` (mengosongkan cache) |
 | Backup `LastTaskResult` ≠ 0 | Path env/backup salah untuk SYSTEM | Pakai argumen eksplisit (§4) |
 | Perangkat "Diblokir s/d HH:MM" tidak terbuka tepat waktu | Agent mati/restart, atau modem sibuk (s1321) saat batas lewat | Cek `Get-Service wifimon-agent`; buka blokir otomatis jalan pada tick pertama setelah agent hidup (±30 dtk) + siklus router. Darurat: tombol "Buka sekarang" |
 | Blokir tidak berpengaruh | Perangkat di belakang extender (modem hanya melihat MAC extender) atau HP berganti MAC acak | Blokir lewat aplikasi extender, atau matikan MAC acak di HP untuk WiFi rumah |
@@ -119,6 +120,18 @@ Perubahan modem (sekali, dengan persetujuan pemilik, 8 Des 2026 ±23:53 WIB):
 2. DNS pool DHCP utama: `<IP-laptop>,192.168.100.1` (sebelumnya kosong = klien memakai modem).
 
 Klien memakai DNS baru setelah sambung ulang atau perpanjangan lease (24 jam).
+
+**Upstream & cache (13 Des 2026, ADR-012).** Di `.env` rilis:
+
+```
+DNS_UPSTREAM=<DNS ISP 1>:53,<DNS ISP 2>:53,192.168.100.1:53   # berurutan; modem terakhir
+DNS_CACHE_SIZE=5000        # 0 = cache mati
+DNS_CACHE_MIN_TTL=10       # detik
+DNS_CACHE_MAX_TTL=3600
+DNS_CACHE_NEG_TTL=30
+```
+
+Setelah mengubah: `Restart-Service wifimon-agent` (perlu PowerShell admin). Selama restart (±beberapa detik) klien memakai DNS cadangan dari DHCP (modem). Mengembalikan ke perilaku lama: `DNS_UPSTREAM=192.168.100.1:53` dan `DNS_CACHE_SIZE=0`, lalu restart agent. Hati-hati: binary sebelum ADR-012 tidak mengerti daftar dipisah koma — ubah `.env` dan deploy binary baru bersamaan.
 
 **Mengembalikan:** kosongkan DNS di halaman DHCP modem (atau skrip discovery `s6-dhcp-dns.js --revert`), hapus reservasi statis, set `DNS_LISTEN=127.0.0.1:15353` di `.env` rilis, restart `wifimon-agent`, lalu nonaktifkan aturan firewall DNS.
 
