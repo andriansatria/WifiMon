@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db"
 
 	"app/actions"
+	"app/bootstrap"
 	"app/database/factories"
 	"app/models"
 	"app/support/dnslog"
@@ -26,6 +27,37 @@ func TestUsersCanLogIn(t *testing.T) {
 	user := client.Create(factories.User)
 
 	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/")
+}
+
+// Plain HTTP sends no Sec-Fetch-Site, so a login tab left open past the session lifetime posts a stale token.
+func TestAStaleLoginFormRedirectsToLoginWithANotice(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	browser := client.WithHeader("Sec-Fetch-Site", "")
+
+	for _, token := range []string{"", "stale-token"} {
+		browser.From("/login").Post("/login", url.Values{"_token": {token}, "email": {user.Email}, "password": {"password"}}).
+			AssertRedirect("/login").AssertSee(bootstrap.ExpiredMessage).AssertGuest()
+	}
+	client.Get("/login").AssertSee(`http-equiv="refresh" content="7000"`)
+}
+
+func TestAStaleTokenKeeps419ForJSONAndHtmx(t *testing.T) {
+	client := tests.New(t)
+	browser := client.WithHeader("Sec-Fetch-Site", "")
+
+	browser.WithHeader("Accept", "application/json").Post("/login", url.Values{"_token": {"stale"}}).AssertStatus(419)
+	browser.WithHeader("HX-Request", "true").Post("/login", url.Values{"_token": {"stale"}}).AssertStatus(419)
+}
+
+func TestAStaleTokenSendsASignedInUserBack(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/")
+
+	client.WithHeader("Sec-Fetch-Site", "").From("/jadwal").Post("/override", url.Values{"_token": {"stale"}}).
+		AssertRedirect("/jadwal").AssertSee(bootstrap.ExpiredMessage).AssertAuthenticated()
 }
 
 func TestEveryPageRendersForASignedInUser(t *testing.T) {

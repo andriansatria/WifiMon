@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/middleware"
+	"go.laravel.com/session"
 	"go.laravel.com/view"
 	"go.laravel.com/web"
 
@@ -65,7 +66,25 @@ func Options() laravel.Options {
 		Jobs:      jobs.All,
 
 		Services: laravel.BuildServices(services.New),
+
+		Errors: web.Errors{Respond: pageExpired},
 	}
+}
+
+// ExpiredMessage is flashed when a form is sent with a stale CSRF token.
+const ExpiredMessage = "Sesi kedaluwarsa, silakan coba lagi."
+
+// pageExpired turns the 419 "Page Expired" page of a plain form post into a redirect with a notice:
+// to the login page for guests (a login tab left open past the session lifetime), back otherwise.
+// JSON, AJAX and htmx requests keep the 419.
+func pageExpired(r *web.Request, res *web.Response, err error) *web.Response {
+	if res.Status != 419 || r.ExpectsJSON() || r.IsJSON() || r.IsAJAX() || r.Header.Get("HX-Request") != "" || !r.HasSession() {
+		return res
+	}
+	if r.URL.Path == "/login" || !r.Session().Has(session.UserIDKey) {
+		return web.Redirect("/login").With("status", ExpiredMessage)
+	}
+	return web.Back().With("status", ExpiredMessage)
 }
 
 func sharePath(r *web.Request, next web.Next) *web.Response {

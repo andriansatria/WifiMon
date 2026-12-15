@@ -114,6 +114,8 @@ Kita telusuri apa yang terjadi saat Ibu menekan **Jadwal → Override manual →
 
 `{{csrfField}}` sama seperti `@csrf` di Blade. `{{methodField "DELETE"}}` sama dengan `@method('DELETE')`.
 
+Token kedaluwarsa (419): lewat HTTP biasa browser tidak mengirim `Sec-Fetch-Site`, jadi form yang dibiarkan terbuka melewati umur sesi (120 menit) gagal CSRF. `pageExpired` di `bootstrap/app.go` (`Errors.Respond`) mengubahnya menjadi redirect 302 dengan flash `status` "Sesi kedaluwarsa, silakan coba lagi.": ke `/login` untuk tamu dan untuk POST `/login`, kembali ke halaman sebelumnya untuk pengguna yang masih login. Permintaan JSON, AJAX, dan htmx (`HX-Request`) tetap mendapat 419. Halaman login juga memuat ulang dirinya sendiri setelah 7000 detik (`<meta http-equiv="refresh">`).
+
 ### 2.2 Middleware
 
 Urutan yang dilewati request (didaftarkan di `bootstrap/app.go` dan bawaan framework):
